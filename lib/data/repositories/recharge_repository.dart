@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../core/network/api_exception.dart';
@@ -167,6 +168,7 @@ class RechargeRepository {
         'planId': planId,
         'paymentMode': paymentMode,
       },
+      options: Options(receiveTimeout: const Duration(seconds: 65)),
       fromJson: (json) => PaymentResultModel.fromJson(json as Map<String, dynamic>),
     );
   }
@@ -236,6 +238,7 @@ class RechargeRepository {
         'planId': planId,
         'serviceType': serviceType,
       },
+      options: Options(receiveTimeout: const Duration(seconds: 65)),
       fromJson: (json) => PaymentResultModel.fromJson(json as Map<String, dynamic>),
     );
   }

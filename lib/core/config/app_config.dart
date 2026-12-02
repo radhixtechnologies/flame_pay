@@ -14,7 +14,7 @@ class AppConfig {
 
   /// Network timeouts
   static const Duration connectTimeout = Duration(seconds: 15);
-  static const Duration receiveTimeout = Duration(seconds: 30);
+  static const Duration receiveTimeout = Duration(seconds: 60);
 
   /// Brand Identity
   static const String appName = 'FlamePay';
