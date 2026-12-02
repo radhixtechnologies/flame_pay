@@ -58,13 +58,13 @@ class OtpView extends GetView<OtpController> {
 
               const SizedBox(height: 10),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                 decoration: BoxDecoration(
                   color: AppColors.tintBlue,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  'Mock OTP: 123456',
+                  '6-digit OTP valid for 5 minutes',
                   style: AppTypography.caption.copyWith(
                     color: AppColors.primaryBlue,
                     fontWeight: FontWeight.w600,

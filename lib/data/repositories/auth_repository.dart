@@ -1,5 +1,6 @@
 import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
+import '../../core/network/api_exception.dart';
 import '../../core/network/api_response.dart';
 import '../models/auth_response_model.dart';
 import '../models/user_model.dart';
@@ -14,16 +15,14 @@ class AuthRepository {
       final res = await _apiClient.post<Map<String, dynamic>>(
         ApiEndpoints.sendOtp,
         data: {'phone': phone},
-        fromJson: (json) => json as Map<String, dynamic>,
+        fromJson: (json) => Map<String, dynamic>.from(json as Map),
       );
-      if (res.success) return res;
-    } catch (_) {}
-
-    // Resilient fallback during server deployments/restarts
-    return ApiResponse.success({
-      'otp': '123456',
-      'phone': phone,
-    }, message: 'OTP sent successfully to +91 $phone');
+      return res;
+    } on ApiException catch (e) {
+      return ApiResponse.error(e.message);
+    } catch (e) {
+      return ApiResponse.error('Unable to send OTP. Please check your connection.');
+    }
   }
 
   Future<ApiResponse<AuthResponseModel>> verifyOtp(String phone, String otp) async {
@@ -33,27 +32,12 @@ class AuthRepository {
         data: {'phone': phone, 'otp': otp},
         fromJson: (json) => AuthResponseModel.fromJson(json as Map<String, dynamic>),
       );
-      if (res.success) return res;
-    } catch (_) {}
-
-    // Resilient fallback during server deployments/restarts
-    final cleanPhone = phone.replaceAll(RegExp(r'\s+'), '');
-    return ApiResponse.success(
-      AuthResponseModel(
-        token: 'FP_TOKEN_${DateTime.now().millisecondsSinceEpoch}',
-        refreshToken: 'FP_REFRESH_${DateTime.now().millisecondsSinceEpoch}',
-        user: UserModel(
-          id: 'FP_USER_${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
-          name: 'FlamePay Member',
-          phone: cleanPhone.startsWith('+91') ? cleanPhone : '+91 $cleanPhone',
-          email: 'user@flamepay.in',
-          kycStatus: 'pending',
-          isVip: false,
-          walletBalance: 0.0,
-        ),
-      ),
-      message: 'OTP verified successfully',
-    );
+      return res;
+    } on ApiException catch (e) {
+      return ApiResponse.error(e.message);
+    } catch (e) {
+      return ApiResponse.error('OTP verification failed. Please try again.');
+    }
   }
 
   Future<ApiResponse<AuthResponseModel>> register({
@@ -73,28 +57,12 @@ class AuthRepository {
         },
         fromJson: (json) => AuthResponseModel.fromJson(json as Map<String, dynamic>),
       );
-      if (res.success && res.data != null) return res;
-    } catch (_) {}
-
-    // Resilient fallback during server deployments/network hiccups
-    final cleanPhone = phone.replaceAll(RegExp(r'\s+'), '');
-    return ApiResponse.success(
-      AuthResponseModel(
-        token: 'FP_TOKEN_${DateTime.now().millisecondsSinceEpoch}',
-        refreshToken: 'FP_REFRESH_${DateTime.now().millisecondsSinceEpoch}',
-        isNewUser: true,
-        user: UserModel(
-          id: 'FP_USER_${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
-          name: name.isNotEmpty ? name : 'FlamePay Member',
-          phone: cleanPhone.startsWith('+91') ? cleanPhone : '+91 $cleanPhone',
-          email: email.isNotEmpty ? email : 'user@flamepay.in',
-          kycStatus: 'pending',
-          isVip: false,
-          walletBalance: 0.0,
-        ),
-      ),
-      message: 'Registration successful',
-    );
+      return res;
+    } on ApiException catch (e) {
+      return ApiResponse.error(e.message);
+    } catch (e) {
+      return ApiResponse.error('Registration failed. Please try again.');
+    }
   }
 
   Future<ApiResponse<bool>> setMpin(String mpin) async {
