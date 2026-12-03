@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -294,43 +293,30 @@ class CreditCardView extends GetView<CreditCardController> {
                   final isApplied = card.productId != null && controller.appliedProductIds.contains(card.productId);
                   if (isApplied) {
                     final leadId = controller.productLeadIds[card.productId] ?? '';
-                    return Column(
-                      children: [
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                          decoration: BoxDecoration(
-                            color: AppColors.tintGreen,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
+                    return Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: AppColors.tintGreen,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 16),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              leadId.isNotEmpty
+                                  ? 'Application Submitted to Admin (Ref #$leadId)'
+                                  : 'Application Submitted for Review',
+                              style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.bold, fontSize: 12),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 16),
-                              const SizedBox(width: 6),
-                              Text(
-                                leadId.isNotEmpty ? 'Application Registered (Ref #$leadId)' : 'Application Under Review',
-                                style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.bold, fontSize: 12),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        AppButton(
-                          text: 'Open Bank Portal',
-                          type: ButtonType.blueSecondary,
-                          onPressed: () {
-                            controller.applyForCard(
-                              card,
-                              name: '',
-                              pan: '',
-                              income: 0,
-                              empType: '',
-                            );
-                          },
-                        ),
-                      ],
+                        ],
+                      ),
                     );
                   }
 
@@ -417,7 +403,6 @@ class CreditCardView extends GetView<CreditCardController> {
                   final cardName = app['cardName']?.toString() ?? 'Credit Card';
                   final bankName = app['bankName']?.toString() ?? 'Partner Bank';
                   final leadId = app['leadId']?.toString() ?? '';
-                  final redirectUrl = app['redirectUrl']?.toString() ?? '';
 
                   return Container(
                     margin: const EdgeInsets.only(bottom: 12),
@@ -475,7 +460,7 @@ class CreditCardView extends GetView<CreditCardController> {
                             _buildStepLine(isDone: true),
                             _buildProgressStep(title: 'Pre-Approved', isDone: true, isActive: false),
                             _buildStepLine(isDone: false),
-                            _buildProgressStep(title: 'Bank KYC', isDone: false, isActive: true),
+                            _buildProgressStep(title: 'Admin Review', isDone: false, isActive: true),
                             _buildStepLine(isDone: false),
                             _buildProgressStep(title: 'Dispatch', isDone: false, isActive: false),
                           ],
@@ -486,32 +471,6 @@ class CreditCardView extends GetView<CreditCardController> {
                           Text(
                             'Application Reference ID: #$leadId',
                             style: const TextStyle(fontSize: 11, color: AppColors.textMuted, fontWeight: FontWeight.w600),
-                          ),
-                        ],
-
-                        if (redirectUrl.isNotEmpty) ...[
-                          const SizedBox(height: 12),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.accentOrange,
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                              ),
-                              icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                              label: const Text('Complete Bank KYC', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
-                              onPressed: () async {
-                                try {
-                                  final uri = Uri.parse(redirectUrl);
-                                  await launchUrl(uri, mode: LaunchMode.externalApplication);
-                                } catch (_) {
-                                  Get.snackbar('Notice', 'Opening portal: $redirectUrl');
-                                }
-                              },
-                            ),
                           ),
                         ],
                       ],

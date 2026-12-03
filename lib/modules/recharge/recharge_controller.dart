@@ -16,8 +16,10 @@ import '../../shared/widgets/payment_success_view.dart';
 import '../../shared/widgets/confirm_bottom_sheet.dart';
 import '../home/home_controller.dart';
 
-class RechargeController extends GetxController with GetSingleTickerProviderStateMixin {
+class RechargeController extends GetxController with GetSingleTickerProviderStateMixin, WidgetsBindingObserver {
   final RechargeRepository _repo = Get.find<RechargeRepository>();
+
+  Map<String, dynamic>? _pendingCashfreeCtx;
 
   late TabController tabController;
   final RxInt selectedTab = 0.obs; // 0 = Mobile, 1 = DTH
@@ -55,6 +57,7 @@ class RechargeController extends GetxController with GetSingleTickerProviderStat
   @override
   void onInit() {
     super.onInit();
+    WidgetsBinding.instance.addObserver(this);
     tabController = TabController(length: 2, vsync: this);
     tabController.addListener(() {
       selectedTab.value = tabController.index;
@@ -571,6 +574,27 @@ class RechargeController extends GetxController with GetSingleTickerProviderStat
     }
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (state == AppLifecycleState.resumed && _pendingCashfreeCtx != null) {
+      final ctx = _pendingCashfreeCtx!;
+      _pendingCashfreeCtx = null;
+      // Delay briefly so Chrome Custom Tab closes cleanly before verifying order & showing result
+      Future.delayed(const Duration(milliseconds: 500), () {
+        _verifyPaymentAndExecuteRecharge(
+          orderId: ctx['orderId'] as String,
+          amount: ctx['amount'] as double,
+          mobile: ctx['mobile'] as String,
+          operator: ctx['operator'] as String,
+          circle: ctx['circle'] as String,
+          planId: ctx['planId'] as String,
+          serviceType: ctx['serviceType'] as String,
+        );
+      });
+    }
+  }
+
   Future<void> _openWebCheckout({
     required String checkoutUrl,
     required String orderId,
@@ -586,6 +610,17 @@ class RechargeController extends GetxController with GetSingleTickerProviderStat
       return;
     }
     try {
+      // Save pending context so when app resumes from Cashfree/UPI, verification runs automatically!
+      _pendingCashfreeCtx = {
+        'orderId': orderId,
+        'amount': amount,
+        'mobile': mobile,
+        'operator': operator,
+        'circle': circle,
+        'planId': planId,
+        'serviceType': serviceType,
+      };
+
       final uri = Uri.parse(checkoutUrl);
       bool launched = false;
       try {
@@ -594,36 +629,8 @@ class RechargeController extends GetxController with GetSingleTickerProviderStat
       if (!launched) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       }
-
-      final confirmed = await Get.defaultDialog<bool>(
-        title: 'Payment Completed?',
-        content: const Padding(
-          padding: EdgeInsets.all(12),
-          child: Text(
-            'Did you complete the payment in the Cashfree checkout window?',
-            textAlign: TextAlign.center,
-          ),
-        ),
-        textConfirm: 'Yes, Confirm Recharge',
-        confirmTextColor: Colors.white,
-        buttonColor: Colors.green,
-        onConfirm: () => Get.back(result: true),
-        textCancel: 'Cancel',
-        onCancel: () => Get.back(result: false),
-      );
-
-      if (confirmed == true) {
-        _verifyPaymentAndExecuteRecharge(
-          orderId: orderId,
-          amount: amount,
-          mobile: mobile,
-          operator: operator,
-          circle: circle,
-          planId: planId,
-          serviceType: serviceType,
-        );
-      }
     } catch (e) {
+      _pendingCashfreeCtx = null;
       debugPrint('[Cashfree Web Checkout Error]: $e');
     }
   }
@@ -829,6 +836,7 @@ class RechargeController extends GetxController with GetSingleTickerProviderStat
 
   @override
   void onClose() {
+    WidgetsBinding.instance.removeObserver(this);
     mobileController.removeListener(_onMobileChanged);
     tabController.dispose();
     mobileController.dispose();

@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/services/storage_service.dart';
 import '../../core/theme/app_colors.dart';
@@ -305,14 +304,14 @@ class CreditCardController extends GetxController {
               ),
               const SizedBox(height: 16),
               Text(
-                isExisting ? 'Application Active!' : 'Pre-Approved!',
+                isExisting ? 'Application Active!' : 'Application Submitted!',
                 style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.navyText),
               ),
               const SizedBox(height: 8),
               Text(
                 isExisting
-                    ? 'Your application for ${card.name} is already registered. You can proceed directly to the bank application portal.'
-                    : 'Congratulations! Your application for ${card.name} has been processed successfully.',
+                    ? 'Your application for ${card.name} is already registered with our team and is currently under review.'
+                    : 'Your application for ${card.name} has been submitted to our FlamePay team. Our representative will contact you shortly.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
               ),
@@ -326,8 +325,8 @@ class CreditCardController extends GetxController {
                 child: Column(
                   children: [
                     const Text(
-                      'Approved Limit: ₹1,50,000',
-                      style: TextStyle(color: AppColors.primaryBlue, fontWeight: FontWeight.bold, fontSize: 15),
+                      'Status: Under Admin Review',
+                      style: TextStyle(color: AppColors.primaryBlue, fontWeight: FontWeight.bold, fontSize: 14),
                     ),
                     if (leadId.isNotEmpty) ...[
                       const SizedBox(height: 4),
@@ -340,36 +339,15 @@ class CreditCardController extends GetxController {
                 ),
               ),
               const SizedBox(height: 20),
-              if (redirectUrl.isNotEmpty) ...[
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.accentOrange,
-                    minimumSize: const Size(double.infinity, 46),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    elevation: 0,
-                  ),
-                  icon: const Icon(Icons.open_in_new_rounded, size: 18, color: Colors.white),
-                  label: const Text(
-                    'Proceed to Bank Application',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
-                  ),
-                  onPressed: () async {
-                    try {
-                      final uri = Uri.parse(redirectUrl);
-                      await launchUrl(uri, mode: LaunchMode.externalApplication);
-                    } catch (e) {
-                      Get.snackbar('Notice', 'Opening browser: $redirectUrl');
-                    }
-                  },
-                ),
-                const SizedBox(height: 10),
-              ],
-              TextButton(
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 40),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryBlue,
+                  minimumSize: const Size(double.infinity, 46),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  elevation: 0,
                 ),
                 onPressed: () => Get.back(),
-                child: const Text('Done', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
+                child: const Text('Done', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
               ),
             ],
           ),

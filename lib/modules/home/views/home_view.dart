@@ -37,7 +37,7 @@ class HomeView extends GetView<HomeController> {
                   // Blue Gradient Curved Header Background
                   Container(
                     width: double.infinity,
-                    height: 195 + topPadding,
+                    height: 155 + topPadding,
                     decoration: const BoxDecoration(
                       gradient: AppColors.headerGradient,
                       borderRadius: BorderRadius.only(

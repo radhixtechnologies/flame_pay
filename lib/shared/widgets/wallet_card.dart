@@ -4,8 +4,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/formatters.dart';
 import '../../app/routes/app_routes.dart';
-import 'personal_qr_sheet.dart';
-import 'qr_scanner_sheet.dart';
 
 class WalletCard extends StatelessWidget {
   final double balance;
@@ -120,97 +118,7 @@ class WalletCard extends StatelessWidget {
               ],
             ),
           ),
-
-          const Divider(height: 1, color: AppColors.border),
-
-          // Bottom Quick Action Buttons: Pay, My QR, Send, Passbook
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _QuickActionBtn(
-                    icon: Icons.qr_code_scanner_rounded,
-                    label: 'Scan & Pay',
-                    onTap: () => QrScannerSheet.show(context),
-                  ),
-                ),
-                Expanded(
-                  child: _QuickActionBtn(
-                    icon: Icons.qr_code_2_rounded,
-                    label: 'My QR',
-                    onTap: () => PersonalQrSheet.show(context),
-                  ),
-                ),
-                Expanded(
-                  child: _QuickActionBtn(
-                    icon: Icons.send_rounded,
-                    label: 'Send',
-                    onTap: () => Get.toNamed(AppRoutes.sendMoney),
-                  ),
-                ),
-                Expanded(
-                  child: _QuickActionBtn(
-                    icon: Icons.receipt_long_rounded,
-                    label: 'Passbook',
-                    onTap: () => Get.toNamed(AppRoutes.wallet),
-                  ),
-                ),
-              ],
-            ),
-          ),
         ],
-      ),
-    );
-  }
-}
-
-class _QuickActionBtn extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  const _QuickActionBtn({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: const BoxDecoration(
-                color: AppColors.tintBlue,
-                borderRadius: BorderRadius.all(Radius.circular(10)),
-              ),
-              child: Center(
-                child: Icon(icon, color: AppColors.primaryBlue, size: 19),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: AppTypography.micro.copyWith(
-                color: AppColors.navyText,
-                fontWeight: FontWeight.w600,
-                fontSize: 10.5,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
