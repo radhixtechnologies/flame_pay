@@ -4,12 +4,14 @@ import '../../core/services/storage_service.dart';
 import '../../app/routes/app_routes.dart';
 
 class OnboardingItem {
+  final String badge;
   final String titlePrefix;
   final String titleHighlight;
   final String subtitle;
   final String imagePath;
 
   const OnboardingItem({
+    required this.badge,
     required this.titlePrefix,
     required this.titleHighlight,
     required this.subtitle,
@@ -25,24 +27,27 @@ class OnboardingController extends GetxController {
 
   final List<OnboardingItem> slides = const [
     OnboardingItem(
-      titlePrefix: 'All Your Financial Needs\n',
-      titleHighlight: 'In One App',
+      badge: 'WELCOME TO FLAMEPAY',
+      titlePrefix: 'Smart Payments\n',
+      titleHighlight: 'In One Super App',
       subtitle:
-          'Recharge, Pay Bills, Buy Insurance, Check CIBIL, Apply for Credit Card and Loans — Anytime, Anywhere.',
-      imagePath: 'assets/images/onboarding_illustration.png',
+          'Recharge, pay utility bills, check CIBIL score, buy insurance & apply for credit cards — fast, secure & simple.',
+      imagePath: 'assets/images/onboarding_welcome.jpg',
     ),
     OnboardingItem(
-      titlePrefix: 'Instant Recharges &\n',
-      titleHighlight: 'Bill Payments',
+      badge: 'INSTANT UPI & BILLS',
+      titlePrefix: 'Quick Recharges &\n',
+      titleHighlight: 'Zero-Hassle Bills',
       subtitle:
-          'Electricity, Mobile, DTH, Gas, Broadband & FASTag payments in seconds with up to ₹1,000 cashback.',
+          'Pay Mobile, DTH, Electricity, Gas & Broadband in seconds via Wallet or Cashfree UPI with instant confirmation.',
       imagePath: 'assets/images/onboarding_bills.jpg',
     ),
     OnboardingItem(
-      titlePrefix: 'Instant Loans, Cards\n',
-      titleHighlight: '& Free CIBIL',
+      badge: 'CARDS, LOANS & CIBIL',
+      titlePrefix: 'Credit Cards, Loans\n',
+      titleHighlight: '& Free CIBIL Score',
       subtitle:
-          'Track your credit score, get pre-approved loans up to ₹25 Lakhs, and protect your family with top insurance.',
+          'Track your live TransUnion CIBIL score, compare top credit cards, and unlock instant loan & insurance offers.',
       imagePath: 'assets/images/onboarding_loans.jpg',
     ),
   ];
