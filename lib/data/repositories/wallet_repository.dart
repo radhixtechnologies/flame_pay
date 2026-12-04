@@ -80,4 +80,37 @@ class WalletRepository {
       fromJson: (json) => json as Map<String, dynamic>,
     );
   }
+
+  Future<ApiResponse<Map<String, dynamic>>> createCashfreeTopupOrder({
+    required double amount,
+    String? mobile,
+  }) async {
+    return await _apiClient.post<Map<String, dynamic>>(
+      ApiEndpoints.cashfreeCreateOrder,
+      data: {
+        'amount': amount,
+        'purpose': 'wallet_topup',
+        'serviceType': 'Wallet Top-up',
+        'operator': 'FlamePay Wallet',
+        if (mobile != null && mobile.isNotEmpty) 'mobile': mobile,
+      },
+      fromJson: (json) => json as Map<String, dynamic>,
+    );
+  }
+
+  Future<ApiResponse<Map<String, dynamic>>> verifyCashfreeTopup({
+    required String orderId,
+    required double amount,
+  }) async {
+    return await _apiClient.post<Map<String, dynamic>>(
+      ApiEndpoints.cashfreeVerifyAndRecharge,
+      data: {
+        'orderId': orderId,
+        'amount': amount,
+        'purpose': 'wallet_topup',
+        'serviceType': 'Wallet Top-up',
+      },
+      fromJson: (json) => json as Map<String, dynamic>,
+    );
+  }
 }

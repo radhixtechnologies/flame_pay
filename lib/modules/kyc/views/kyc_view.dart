@@ -51,9 +51,12 @@ class KycView extends GetView<KycController> {
     final displayName = (user != null && user.name.isNotEmpty && user.name != 'User') 
         ? user.name 
         : (controller.fullNameController.text.isNotEmpty ? controller.fullNameController.text : 'FlamePay Member');
-    final displayPan = (user?.pan != null && user!.pan!.isNotEmpty)
-        ? user.pan!
-        : (controller.panController.text.isNotEmpty ? controller.panController.text : 'PAN Verified');
+    final rawAadhaar = (user?.aadhaar != null && user!.aadhaar!.isNotEmpty)
+        ? user.aadhaar!
+        : controller.aadhaarController.text.replaceAll(' ', '');
+    final displayAadhaar = rawAadhaar.length >= 4
+        ? 'XXXX XXXX ${rawAadhaar.substring(rawAadhaar.length - 4)}'
+        : 'Aadhaar Verified';
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -109,7 +112,7 @@ class KycView extends GetView<KycController> {
                 const Divider(),
                 const SizedBox(height: 12),
                 _buildInfoRow('Name as per Aadhaar', displayName),
-                _buildInfoRow('PAN Number', displayPan),
+                _buildInfoRow('Aadhaar Number', displayAadhaar),
                 _buildInfoRow('Monthly Wallet Limit', '₹2,00,000'),
                 _buildInfoRow('Bank P2P Transfers', 'Unlimited & Free'),
                 _buildInfoRow('KYC Status', 'Active & Verified ✓'),
@@ -326,72 +329,6 @@ class KycView extends GetView<KycController> {
           ),
           const SizedBox(height: 14),
           Obx(() {
-            final panOk = controller.isPanVerified.value;
-            final panLoading = controller.isVerifyingPan.value;
-            final panData = controller.panVerifiedData.value;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppTextField(
-                  label: 'PAN Card Number (10 Alphanumeric)',
-                  controller: controller.panController,
-                  hint: 'e.g. ABCDE1234F',
-                  textCapitalization: TextCapitalization.characters,
-                  maxLength: 10,
-                  inputFormatters: [
-                    LengthLimitingTextInputFormatter(10),
-                    FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')),
-                    TextInputFormatter.withFunction(
-                      (oldValue, newValue) => newValue.copyWith(text: newValue.text.toUpperCase()),
-                    ),
-                  ],
-                  prefixIcon: const Icon(Icons.badge_outlined, color: AppColors.primaryBlue, size: 20),
-                  suffixIcon: Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: panLoading
-                        ? const Padding(
-                            padding: EdgeInsets.all(12),
-                            child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-                          )
-                        : panOk
-                            ? const Icon(Icons.verified_rounded, color: AppColors.success, size: 22)
-                            : TextButton(
-                                onPressed: controller.verifyPanWithWay2Api,
-                                style: TextButton.styleFrom(
-                                  foregroundColor: AppColors.primaryBlue,
-                                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                                ),
-                                child: const Text('Verify', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
-                              ),
-                  ),
-                ),
-                if (panOk && panData != null)
-                  Container(
-                    margin: const EdgeInsets.only(top: 6),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF0FDF4),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.success.withValues(alpha: 0.4)),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.verified_rounded, color: AppColors.success, size: 15),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            'NSDL Verified: ${panData['fullName'] ?? panData['name'] ?? ''} • ${panData['status'] ?? 'VALID'}',
-                            style: const TextStyle(fontSize: 11, color: AppColors.success, fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            );
-          }),
-          const SizedBox(height: 14),
-          Obx(() {
             final uidOk = controller.isAadhaarVerified.value;
             final uidLoading = controller.isVerifyingAadhaar.value;
             final uidData = controller.aadhaarVerifiedData.value;
@@ -533,14 +470,6 @@ class KycView extends GetView<KycController> {
                 isUploaded: controller.aadhaarBackUploaded.value,
                 file: controller.aadhaarBackFile.value,
                 onTap: () => controller.pickDocumentImage('aadhaar_back'),
-              )),
-          const SizedBox(height: 12),
-          Obx(() => _buildUploadCard(
-                title: 'PAN Card (Front Side)',
-                subtitle: 'Front side photo with signature & PAN clearly readable',
-                isUploaded: controller.panUploaded.value,
-                file: controller.panFile.value,
-                onTap: () => controller.pickDocumentImage('pan'),
               )),
           const SizedBox(height: 20),
           Row(

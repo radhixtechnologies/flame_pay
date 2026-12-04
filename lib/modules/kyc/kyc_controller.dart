@@ -941,21 +941,7 @@ class KycController extends GetxController {
   Future<void> nextStep() async {
     if (currentStep.value == 0) {
       final name = fullNameController.text.trim();
-      final pan = panController.text.trim().toUpperCase();
       final aadhaar = aadhaarController.text.replaceAll(RegExp(r'[^0-9]'), '');
-
-      final panRegex = RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]{1}$');
-      if (!panRegex.hasMatch(pan)) {
-        Get.snackbar(
-          'Sahi PAN Enter Karein',
-          'PAN card number galat hai! 10 characters ka format (e.g. ABCDE1234F) hona chahiye.',
-          backgroundColor: AppColors.error.withValues(alpha: 0.15),
-          colorText: AppColors.error,
-          snackPosition: SnackPosition.BOTTOM,
-          margin: const EdgeInsets.all(16),
-        );
-        return;
-      }
 
       final aadhaarRegex = RegExp(r'^[2-9]{1}[0-9]{11}$');
       if (!aadhaarRegex.hasMatch(aadhaar) || RegExp(r'^(.)\1{11}$').hasMatch(aadhaar)) {
@@ -970,13 +956,9 @@ class KycController extends GetxController {
         return;
       }
 
-      // Strictly verify BOTH PAN and Aadhaar with Way2API before moving to Step 2
+      // Strictly verify Aadhaar with Way2API before moving to Step 2
       isVerifyingStep1.value = true;
       try {
-        if (!isPanVerified.value) {
-          final panOk = await verifyPanWithWay2Api();
-          if (!panOk) return;
-        }
         if (!isAadhaarVerified.value) {
           final aadhaarOk = await verifyAadhaarWithWay2Api();
           if (!aadhaarOk) return;
@@ -988,7 +970,7 @@ class KycController extends GetxController {
       if (fullNameController.text.trim().isEmpty && name.isEmpty) {
         Get.snackbar(
           'Name Required',
-          'Please enter your full name as printed on Aadhaar / PAN card',
+          'Please enter your full name as printed on Aadhaar card',
           backgroundColor: AppColors.error.withValues(alpha: 0.15),
           colorText: AppColors.error,
           snackPosition: SnackPosition.BOTTOM,
@@ -1003,17 +985,6 @@ class KycController extends GetxController {
         Get.snackbar(
           'Documents Sahi Se Upload Karo',
           'Aadhaar Front photo attach karein. Clear aur readable honi chahiye.',
-          backgroundColor: AppColors.error.withValues(alpha: 0.15),
-          colorText: AppColors.error,
-          snackPosition: SnackPosition.BOTTOM,
-          margin: const EdgeInsets.all(16),
-        );
-        return;
-      }
-      if (!panUploaded.value || panFile.value == null) {
-        Get.snackbar(
-          'Documents Sahi Se Upload Karo',
-          'PAN Card photo attach karein. Clear aur readable honi chahiye.',
           backgroundColor: AppColors.error.withValues(alpha: 0.15),
           colorText: AppColors.error,
           snackPosition: SnackPosition.BOTTOM,
@@ -1310,10 +1281,10 @@ class KycController extends GetxController {
       return;
     }
 
-    if (!aadhaarFrontUploaded.value || !panUploaded.value) {
+    if (!aadhaarFrontUploaded.value) {
       Get.snackbar(
         'Documents Missing',
-        'Please upload real photos of Aadhaar Card and PAN Card to submit',
+        'Please upload real photo of Aadhaar Card to submit',
         backgroundColor: AppColors.error.withValues(alpha: 0.15),
         colorText: AppColors.error,
         snackPosition: SnackPosition.BOTTOM,
@@ -1325,7 +1296,6 @@ class KycController extends GetxController {
     isSubmitting.value = true;
 
     final name = fullNameController.text.trim();
-    final pan = panController.text.trim().toUpperCase();
     final aadhaar = aadhaarController.text.replaceAll(' ', '');
     final dob = dobController.text.trim();
 
@@ -1395,14 +1365,11 @@ class KycController extends GetxController {
       final res = await ApiClient.instance.post(ApiEndpoints.kycSubmit, data: {
         'fullName': name,
         'name': name,
-        'pan': pan,
-        'panNumber': pan,
         'aadhaar': aadhaar,
         'aadhaarNumber': aadhaar,
         'dob': dob,
         'documents': documents,
         'qrVerification': qrVerification,
-        'panVerification': panVerifiedData.value,
         'aadhaarVerification': aadhaarVerifiedData.value,
         'isBiometricVerified': isBiometricVerified.value,
       });
@@ -1411,7 +1378,7 @@ class KycController extends GetxController {
         isSubmitting.value = false;
         Get.snackbar(
           'KYC Verification Failed',
-          res.message.isNotEmpty ? res.message : 'UIDAI / NSDL verification failed. Please check PAN & Aadhaar.',
+          res.message.isNotEmpty ? res.message : 'UIDAI verification failed. Please check your Aadhaar number.',
           backgroundColor: AppColors.error.withValues(alpha: 0.15),
           colorText: AppColors.error,
           snackPosition: SnackPosition.BOTTOM,
@@ -1435,7 +1402,6 @@ class KycController extends GetxController {
         name: name.isNotEmpty ? name : (existingUser?.name ?? 'FlamePay Member'),
         kycStatus: 'verified',
         isVip: true,
-        pan: pan,
         aadhaar: aadhaar,
         avatarUrl: selfieFile.value?.path ?? existingUser?.avatarUrl,
       );
@@ -1467,7 +1433,7 @@ class KycController extends GetxController {
               ),
               const SizedBox(height: 8),
               Text(
-                'Congratulations ${updatedUser.name}! Real documents (PAN, Aadhaar, Selfie) verified with UIDAI & NSDL & submitted. Monthly wallet limit upgraded to ₹2,00,000.',
+                'Congratulations ${updatedUser.name}! Your Aadhaar & Selfie have been verified with UIDAI & submitted. Monthly wallet limit upgraded to ₹2,00,000.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
               ),
