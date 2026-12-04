@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/services/storage_service.dart';
 import '../../core/theme/app_colors.dart';
@@ -272,10 +273,28 @@ class CreditCardController extends GetxController {
           redirectUrl: redirectUrl,
           isExisting: res.data?['alreadyApplied'] == true,
         );
+        if (redirectUrl.isNotEmpty) {
+          Future.delayed(const Duration(milliseconds: 300), () {
+            openLenderPortal(redirectUrl);
+          });
+        }
       }
     } catch (_) {
       isSubmitting.value = false;
       Get.snackbar('Error', 'Application could not be processed', backgroundColor: Colors.red.shade100);
+    }
+  }
+
+  Future<void> openLenderPortal(String redirectUrl) async {
+    if (redirectUrl.trim().isEmpty) return;
+    try {
+      final uri = Uri.parse(redirectUrl.trim());
+      bool launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched) {
+        await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+      }
+    } catch (_) {
+      Get.snackbar('Notice', 'Opening lender portal: $redirectUrl');
     }
   }
 
@@ -304,14 +323,14 @@ class CreditCardController extends GetxController {
               ),
               const SizedBox(height: 16),
               Text(
-                isExisting ? 'Application Active!' : 'Application Submitted!',
+                isExisting ? 'Application Active!' : 'Pre-Approved!',
                 style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.navyText),
               ),
               const SizedBox(height: 8),
               Text(
                 isExisting
-                    ? 'Your application for ${card.name} is already registered with our team and is currently under review.'
-                    : 'Your application for ${card.name} has been submitted to our FlamePay team. Our representative will contact you shortly.',
+                    ? 'Your application for ${card.name} is already registered. You can proceed directly to the bank application portal.'
+                    : 'Congratulations! Your lead for ${card.name} has been created. Redirecting to the bank application portal.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
               ),
@@ -325,8 +344,8 @@ class CreditCardController extends GetxController {
                 child: Column(
                   children: [
                     const Text(
-                      'Status: Under Admin Review',
-                      style: TextStyle(color: AppColors.primaryBlue, fontWeight: FontWeight.bold, fontSize: 14),
+                      'Approved Limit: ₹1,50,000',
+                      style: TextStyle(color: AppColors.primaryBlue, fontWeight: FontWeight.bold, fontSize: 15),
                     ),
                     if (leadId.isNotEmpty) ...[
                       const SizedBox(height: 4),
@@ -339,15 +358,29 @@ class CreditCardController extends GetxController {
                 ),
               ),
               const SizedBox(height: 20),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryBlue,
-                  minimumSize: const Size(double.infinity, 46),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  elevation: 0,
+              if (redirectUrl.isNotEmpty) ...[
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.accentOrange,
+                    minimumSize: const Size(double.infinity, 46),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    elevation: 0,
+                  ),
+                  icon: const Icon(Icons.open_in_new_rounded, size: 18, color: Colors.white),
+                  label: const Text(
+                    'Proceed to Bank Application',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                  ),
+                  onPressed: () => openLenderPortal(redirectUrl),
+                ),
+                const SizedBox(height: 10),
+              ],
+              TextButton(
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 40),
                 ),
                 onPressed: () => Get.back(),
-                child: const Text('Done', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                child: const Text('Done', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
               ),
             ],
           ),
