@@ -161,14 +161,6 @@ class CibilController extends GetxController {
       return;
     }
 
-    // Step 1: Jaise KYC me hota hai, pehle PAN NSDL verify karo
-    if (!isPanVerified.value) {
-      final panOk = await verifyPanWithNsdl();
-      if (!panOk) {
-        return; // Stop right here! CIBIL will NOT be checked if PAN is invalid
-      }
-    }
-
     final name = nameController.text.trim();
     if (name.isEmpty) {
       Get.snackbar('Validation', 'Please enter your full name as per PAN card',

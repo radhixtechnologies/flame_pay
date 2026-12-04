@@ -6,7 +6,7 @@ class UserModel {
   final bool isVip;
   final String kycStatus;
   final double walletBalance;
-  final int cibilScore;
+  final int? cibilScore;
   final String? avatarUrl;
   final String? pan;
   final String? aadhaar;
@@ -19,7 +19,7 @@ class UserModel {
     this.isVip = false,
     this.kycStatus = 'pending',
     this.walletBalance = 0.0,
-    this.cibilScore = 750,
+    this.cibilScore,
     this.avatarUrl,
     this.pan,
     this.aadhaar,
@@ -34,7 +34,7 @@ class UserModel {
       isVip: json['isVip'] as bool? ?? false,
       kycStatus: json['kycStatus'] as String? ?? 'pending',
       walletBalance: (json['walletBalance'] as num?)?.toDouble() ?? 0.0,
-      cibilScore: (json['cibilScore'] as num?)?.toInt() ?? 750,
+      cibilScore: (json['cibilScore'] as num?)?.toInt(),
       avatarUrl: json['avatarUrl'] as String?,
       pan: json['pan'] as String?,
       aadhaar: json['aadhaar'] as String?,

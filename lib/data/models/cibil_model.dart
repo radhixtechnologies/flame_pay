@@ -61,7 +61,7 @@ class CibilScoreModel {
 
   factory CibilScoreModel.fromJson(Map<String, dynamic> json) {
     final rawScore = json['score'] ?? json['cibilScore'];
-    final parsedScore = rawScore is num ? rawScore.toInt() : int.tryParse(rawScore?.toString() ?? '') ?? 750;
+    final parsedScore = rawScore is num ? rawScore.toInt() : int.tryParse(rawScore?.toString() ?? '') ?? 0;
     return CibilScoreModel(
       score: parsedScore,
       rating: json['rating'] ?? 'Excellent',
