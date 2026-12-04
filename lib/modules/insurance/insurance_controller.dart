@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:url_launcher/url_launcher.dart';
-import '../../core/theme/app_colors.dart';
-import '../../data/models/insurance_model.dart';
-import '../../data/repositories/financial_services_repository.dart';
-import '../../shared/widgets/state_view.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../data/models/insurance_model.dart';
+import '../../../data/repositories/financial_services_repository.dart';
+import '../../../shared/widgets/state_view.dart';
+import 'views/insurance_portal_webview.dart';
 
 class InsuranceController extends GetxController {
   final FinancialServicesRepository _repo = Get.find<FinancialServicesRepository>();
@@ -55,14 +55,7 @@ class InsuranceController extends GetxController {
         );
         return;
       }
-      final uri = Uri.parse(launchUrlStr);
-      bool launched = false;
-      try {
-        launched = await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
-      } catch (_) {}
-      if (!launched) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      }
+      await Get.to(() => InsurancePortalWebView(url: launchUrlStr));
     } catch (e) {
       Get.snackbar('Error', 'Could not launch Cyrus Insurance portal: $e', backgroundColor: Colors.red.shade100);
     } finally {
