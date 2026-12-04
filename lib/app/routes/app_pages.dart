@@ -28,6 +28,8 @@ import '../../modules/recharge/recharge_binding.dart';
 import '../../modules/recharge/views/recharge_view.dart';
 import '../../modules/bill_payment/bill_payment_binding.dart';
 import '../../modules/bill_payment/views/bill_payment_view.dart';
+import '../../modules/fastag/fastag_controller.dart';
+import '../../modules/fastag/views/fastag_view.dart';
 
 // Phase 4
 import '../../modules/cibil/cibil_binding.dart';
@@ -141,6 +143,12 @@ class AppPages {
       name: AppRoutes.billPayment,
       page: () => const BillPaymentView(),
       binding: BillPaymentBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: AppRoutes.fastag,
+      page: () => const FastagView(),
+      binding: BindingsBuilder(() => Get.lazyPut<FastagController>(() => FastagController())),
       transition: Transition.rightToLeft,
     ),
 

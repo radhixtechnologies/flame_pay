@@ -12,6 +12,7 @@ class AppRoutes {
   static const String home = '/home';
   static const String allServices = '/services';
   static const String recharge = '/recharge';
+  static const String fastag = '/fastag';
   static const String billPayment = '/bill-payment';
   static const String insurance = '/insurance';
   static const String cibil = '/cibil';

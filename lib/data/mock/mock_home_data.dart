@@ -81,7 +81,7 @@ class MockHomeData {
       icon: Icons.directions_car_rounded,
       tintColor: AppColors.tintOrange,
       iconColor: Color(0xFFFF6F00),
-      route: AppRoutes.recharge,
+      route: AppRoutes.fastag,
       category: ServiceCategory.rechargeAndBills,
     ),
     const ServiceItemModel(
