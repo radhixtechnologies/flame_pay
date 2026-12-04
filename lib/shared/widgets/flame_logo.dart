@@ -6,6 +6,7 @@ import '../../core/config/app_config.dart';
 enum LogoStyle {
   fullWithTagline,
   fullClean,
+  fullWhite,
   iconOnly,
 }
 
@@ -29,6 +30,15 @@ class FlameLogo extends StatelessWidget {
         width: size,
         height: size,
         errorBuilder: (context, error, stackTrace) => _buildVectorIcon(size),
+      );
+    }
+
+    if (style == LogoStyle.fullWhite) {
+      return Image.asset(
+        'assets/images/flamepay_logo_white.png',
+        height: size,
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) => _buildVectorFull(false),
       );
     }
 

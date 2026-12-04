@@ -62,8 +62,8 @@ class HomeView extends GetView<HomeController> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const FlameLogo(
-                              style: LogoStyle.fullClean,
-                              size: 38,
+                              style: LogoStyle.fullWhite,
+                              size: 42,
                             ),
                             // Bell with red unread notification dot
                             Stack(
