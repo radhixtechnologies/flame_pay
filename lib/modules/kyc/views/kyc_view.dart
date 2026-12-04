@@ -21,6 +21,9 @@ class KycView extends GetView<KycController> {
         if (controller.isKycCompleted.value) {
           return _buildVerifiedBanner(context);
         }
+        if (controller.isKycPending.value) {
+          return _buildPendingBanner(context);
+        }
 
         return Column(
           children: [
@@ -123,6 +126,71 @@ class KycView extends GetView<KycController> {
           AppButton(
             text: 'Go to Dashboard',
             onPressed: () => Get.offAllNamed(AppRoutes.home),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPendingBanner(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primaryBlue.withValues(alpha: 0.08),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                Container(
+                  width: 76,
+                  height: 76,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF7ED),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0xFFF97316), width: 2),
+                  ),
+                  child: const Icon(Icons.hourglass_top_rounded, color: Color(0xFFF97316), size: 42),
+                ),
+                const SizedBox(height: 16),
+                Text('KYC Pending Admin Approval', style: AppTypography.h2),
+                const SizedBox(height: 8),
+                Text(
+                  'Your Aadhaar & Selfie documents have been submitted. Admin will review and approve your KYC shortly.',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.body.copyWith(color: AppColors.textSecondary, height: 1.4),
+                ),
+                const SizedBox(height: 18),
+                const Divider(),
+                const SizedBox(height: 10),
+                _buildInfoRow('KYC Status', 'Pending Admin Approval'),
+                _buildInfoRow('Verified Limit After Approval', '₹2,00,000 / month'),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          AppButton(
+            text: 'Refresh KYC Status',
+            onPressed: controller.refreshKycStatus,
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () => Get.offAllNamed(AppRoutes.home),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(double.infinity, 48),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            child: const Text('Go to Dashboard'),
           ),
         ],
       ),

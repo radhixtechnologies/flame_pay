@@ -23,6 +23,7 @@ class KycController extends GetxController {
   final currentStep = 0.obs;
   final isSubmitting = false.obs;
   final isKycCompleted = false.obs;
+  final isKycPending = false.obs;
   final kycStatusText = 'Not Verified'.obs;
 
   // Form Fields
@@ -74,9 +75,15 @@ class KycController extends GetxController {
       }
       if (user.kycStatus == 'verified') {
         isKycCompleted.value = true;
+        isKycPending.value = false;
         kycStatusText.value = 'Full KYC Verified';
+      } else if (user.kycStatus == 'submitted') {
+        isKycPending.value = true;
+        isKycCompleted.value = false;
+        kycStatusText.value = 'Pending Admin Approval';
       }
     }
+    refreshKycStatus();
     panController.addListener(() {
       final text = panController.text;
       if (text != text.toUpperCase()) {
@@ -938,6 +945,35 @@ class KycController extends GetxController {
     }
   }
 
+  Future<void> refreshKycStatus() async {
+    try {
+      final res = await ApiClient.instance.get<Map<String, dynamic>>(
+        ApiEndpoints.kycStatus,
+        fromJson: (json) => Map<String, dynamic>.from(json as Map),
+      );
+      if (res.success && res.data != null) {
+        final status = (res.data!['status'] ?? '').toString().toLowerCase();
+        if (status == 'verified') {
+          isKycCompleted.value = true;
+          isKycPending.value = false;
+          kycStatusText.value = 'Full KYC Verified';
+          final existing = authService.currentUser.value;
+          if (existing != null && existing.kycStatus != 'verified') {
+            authService.setUser(existing.copyWith(kycStatus: 'verified', isVip: true));
+          }
+        } else if (status == 'submitted') {
+          isKycCompleted.value = false;
+          isKycPending.value = true;
+          kycStatusText.value = 'Pending Admin Approval';
+        } else if (status == 'rejected') {
+          isKycCompleted.value = false;
+          isKycPending.value = false;
+          kycStatusText.value = 'Rejected — Please Resubmit';
+        }
+      }
+    } catch (_) {}
+  }
+
   Future<void> nextStep() async {
     if (currentStep.value == 0) {
       final name = fullNameController.text.trim();
@@ -1389,8 +1425,9 @@ class KycController extends GetxController {
       }
 
       isSubmitting.value = false;
-      isKycCompleted.value = true;
-      kycStatusText.value = 'Full KYC Verified';
+      isKycCompleted.value = false;
+      isKycPending.value = true;
+      kycStatusText.value = 'Pending Admin Approval';
 
       final existingUser = authService.currentUser.value;
       final updatedUser = (existingUser ?? const UserModel(
@@ -1400,8 +1437,8 @@ class KycController extends GetxController {
         email: 'user@example.com',
       )).copyWith(
         name: name.isNotEmpty ? name : (existingUser?.name ?? 'FlamePay Member'),
-        kycStatus: 'verified',
-        isVip: true,
+        kycStatus: 'submitted',
+        isVip: existingUser?.isVip ?? false,
         aadhaar: aadhaar,
         avatarUrl: selfieFile.value?.path ?? existingUser?.avatarUrl,
       );
@@ -1420,20 +1457,20 @@ class KycController extends GetxController {
                 width: 72,
                 height: 72,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFECFDF3),
+                  color: Color(0xFFFFF7ED),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.verified_user_rounded, color: AppColors.success, size: 44),
+                child: const Icon(Icons.hourglass_top_rounded, color: Color(0xFFF97316), size: 42),
               ),
               const SizedBox(height: 16),
               const Text(
-                'KYC Verified Successfully!',
+                'KYC Submitted for Approval!',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.navyText),
               ),
               const SizedBox(height: 8),
               Text(
-                'Congratulations ${updatedUser.name}! Your Aadhaar & Selfie have been verified with UIDAI & submitted. Monthly wallet limit upgraded to ₹2,00,000.',
+                'Thank you ${updatedUser.name}! Your Aadhaar & Selfie have been submitted. Admin will verify and approve your KYC shortly to unlock ₹2,00,000 monthly limit.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
               ),
