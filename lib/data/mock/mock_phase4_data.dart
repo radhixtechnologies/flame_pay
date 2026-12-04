@@ -877,7 +877,7 @@ class MockPhase4Data {
     id: 'flame_instant_loan',
     title: 'Instant Pre-Approved Personal Loan',
     minAmount: 10000.0,
-    maxAmount: 500000.0,
+    maxAmount: 10000000.0,
     annualInterestRate: 10.49,
     minTenureMonths: 3,
     maxTenureMonths: 36,

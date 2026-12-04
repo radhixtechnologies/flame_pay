@@ -26,7 +26,7 @@ class LoanOfferModel {
       id: json['id'] ?? '',
       title: json['title'] ?? 'Instant Personal Loan',
       minAmount: (json['min_amount'] as num?)?.toDouble() ?? 10000.0,
-      maxAmount: (json['max_amount'] as num?)?.toDouble() ?? 500000.0,
+      maxAmount: (json['max_amount'] as num?)?.toDouble() ?? 10000000.0,
       annualInterestRate: (json['annual_interest_rate'] as num?)?.toDouble() ?? 10.49,
       minTenureMonths: json['min_tenure_months'] ?? 3,
       maxTenureMonths: json['max_tenure_months'] ?? 36,

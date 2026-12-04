@@ -543,7 +543,9 @@ class LoanView extends GetView<LoanController> {
           ),
           const SizedBox(height: 12),
           Text(
-            'Instant Cash Up to ₹${offer.maxAmount.toInt()}',
+            offer.maxAmount >= 10000000
+                ? 'Instant Cash Up to ₹${(offer.maxAmount / 10000000).toStringAsFixed(0)} Crore'
+                : 'Instant Cash Up to ₹${offer.maxAmount.toInt()}',
             style: AppTypography.display.copyWith(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
@@ -557,7 +559,7 @@ class LoanView extends GetView<LoanController> {
   }
 
   Widget _buildCalculatorCard(BuildContext context, LoanOfferModel offer, LoanCalculationModel? calc) {
-    final quickAmounts = [25000.0, 50000.0, 100000.0, 200000.0, 500000.0];
+    final quickAmounts = [100000.0, 500000.0, 1000000.0, 2500000.0, 5000000.0, 10000000.0];
     final quickTenures = [6, 12, 18, 24, 36];
 
     return Container(
@@ -591,10 +593,10 @@ class LoanView extends GetView<LoanController> {
                   overlayColor: AppColors.accentOrange.withValues(alpha: 0.2),
                 ),
                 child: Slider(
-                  value: controller.loanAmount.value,
+                  value: controller.loanAmount.value.clamp(offer.minAmount, offer.maxAmount),
                   min: offer.minAmount,
                   max: offer.maxAmount,
-                  divisions: 49,
+                  divisions: 100,
                   onChanged: controller.updateAmount,
                 ),
               )),
@@ -609,7 +611,11 @@ class LoanView extends GetView<LoanController> {
                   return Padding(
                     padding: const EdgeInsets.only(right: 6.0),
                     child: ChoiceChip(
-                      label: Text(amt >= 100000 ? '₹${(amt / 100000).toStringAsFixed(0)} Lakh' : '₹${(amt / 1000).toStringAsFixed(0)}k'),
+                      label: Text(
+                        amt >= 10000000
+                            ? '₹${(amt / 10000000).toStringAsFixed(0)} Cr'
+                            : (amt >= 100000 ? '₹${(amt / 100000).toStringAsFixed(0)} Lakh' : '₹${(amt / 1000).toStringAsFixed(0)}k'),
+                      ),
                       selected: isSelected,
                       selectedColor: AppColors.primaryBlue,
                       labelStyle: TextStyle(
