@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/insurance_model.dart';
 import '../../data/repositories/financial_services_repository.dart';
@@ -12,6 +13,7 @@ class InsuranceController extends GetxController {
   final Rx<InsuranceCategory> selectedCategory = InsuranceCategory.health.obs;
   final RxList<InsurancePlanModel> plans = <InsurancePlanModel>[].obs;
   final RxBool isSubmitting = false.obs;
+  final RxBool isLaunchingPortal = false.obs;
 
   @override
   void onInit() {
@@ -37,6 +39,35 @@ class InsuranceController extends GetxController {
   void onCategoryChanged(InsuranceCategory category) {
     selectedCategory.value = category;
     fetchPlans(category);
+  }
+
+  Future<void> openCyrusInsurancePortal() async {
+    if (isLaunchingPortal.value) return;
+    isLaunchingPortal.value = true;
+    try {
+      final res = await _repo.getCyrusInsuranceLaunchUrl();
+      final launchUrlStr = res.data?['launchUrl']?.toString() ?? '';
+      if (!res.success || launchUrlStr.isEmpty) {
+        Get.snackbar(
+          'Portal Unavailable',
+          res.message.isNotEmpty ? res.message : 'Could not open Cyrus Insurance portal.',
+          backgroundColor: Colors.red.shade100,
+        );
+        return;
+      }
+      final uri = Uri.parse(launchUrlStr);
+      bool launched = false;
+      try {
+        launched = await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+      } catch (_) {}
+      if (!launched) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Could not launch Cyrus Insurance portal: $e', backgroundColor: Colors.red.shade100);
+    } finally {
+      isLaunchingPortal.value = false;
+    }
   }
 
   Future<void> buyPolicy(InsurancePlanModel plan, {

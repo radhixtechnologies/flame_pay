@@ -664,4 +664,11 @@ class FinancialServicesRepository {
       'status': 'Active',
     });
   }
+
+  Future<ApiResponse<Map<String, dynamic>>> getCyrusInsuranceLaunchUrl() async {
+    return await _apiClient.get<Map<String, dynamic>>(
+      '/insurance/cyrus-launch',
+      fromJson: (json) => Map<String, dynamic>.from(json as Map),
+    );
+  }
 }
