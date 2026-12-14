@@ -230,14 +230,6 @@ class FastagController extends GetxController {
     }
 
     final bank = selectedBank.value;
-    if (bank == null) {
-      Get.snackbar(
-        'Select FASTag Bank',
-        'Please select your FASTag issuing bank from the list above first.',
-        backgroundColor: Colors.orange.shade100,
-      );
-      return;
-    }
 
     isFetching.value = true;
     try {
@@ -245,14 +237,26 @@ class FastagController extends GetxController {
         '/fastag/fetch',
         data: {
           'vehicleNumber': vehicle,
-          'bankId': bank.id,
-          'operator': bank.cyrusOp,
+          if (bank != null) 'bankId': bank.id,
+          if (bank != null) 'operator': bank.cyrusOp,
+          if (bank == null) 'autoDetect': true,
         },
         fromJson: (json) => Map<String, dynamic>.from(json as Map),
       );
 
       if (res.success && res.data != null) {
         final d = res.data!;
+        final returnedOp = (d['cyrusOp'] ?? '').toString();
+        final returnedBankId = (d['bankId'] ?? '').toString();
+        final allBanks = [...popularBanks, ...extraBanks];
+        final matchedBank = allBanks.firstWhereOrNull(
+          (b) => b.cyrusOp == returnedOp || b.id == returnedBankId,
+        );
+        if (matchedBank != null) {
+          selectedBank.value = matchedBank;
+        } else if (selectedBank.value == null) {
+          selectedBank.value = popularBanks[5];
+        }
         ownerName.value = (d['ownerName'] ?? 'Vehicle Owner').toString();
         tagBalance.value = (d['balance'] as num?)?.toDouble() ?? 0.0;
         maxRecharge.value = (d['maxRecharge'] as num?)?.toDouble() ?? 10000.0;
