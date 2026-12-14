@@ -361,20 +361,53 @@ class FastagView extends GetView<FastagController> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  controller.vehicleController.text,
-                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.navyText),
+                                Row(
+                                  children: [
+                                    Text(
+                                      controller.vehicleController.text,
+                                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.navyText),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFDCFCE7),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Obx(() => Text(
+                                            controller.tagStatus.value,
+                                            style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFF166534)),
+                                          )),
+                                    ),
+                                  ],
                                 ),
+                                const SizedBox(height: 4),
+                                Obx(() => Text(
+                                      'Owner: ${controller.ownerName.value}',
+                                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.navyText),
+                                    )),
                                 const SizedBox(height: 2),
                                 Text(
-                                  '${controller.ownerName.value} - ${bank.fullName}',
+                                  'Account / Bank: ${bank.fullName}',
                                   style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                                 ),
                                 const SizedBox(height: 6),
                                 Obx(() => Text(
-                                      'Balance : ${Formatters.formatCurrency(controller.tagBalance.value)}',
-                                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.navyText),
+                                      'Current Balance: ${Formatters.formatCurrency(controller.tagBalance.value)}',
+                                      style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: AppColors.primaryBlue),
                                     )),
+                                Obx(() {
+                                  if (controller.isVerifiedTag.value || controller.fetchMessage.value.isEmpty) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  return Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: Text(
+                                      controller.fetchMessage.value,
+                                      style: TextStyle(fontSize: 11.5, color: Colors.orange.shade800, fontWeight: FontWeight.w500),
+                                    ),
+                                  );
+                                }),
                               ],
                             ),
                           ),
@@ -537,7 +570,7 @@ class FastagView extends GetView<FastagController> {
               child: ListView.separated(
                 shrinkWrap: true,
                 itemCount: allBanks.length,
-                separatorBuilder: (_, __) => const Divider(height: 1),
+                separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (_, idx) {
                   final b = allBanks[idx];
                   return ListTile(

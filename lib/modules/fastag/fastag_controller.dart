@@ -40,6 +40,8 @@ class FastagController extends GetxController {
   final RxDouble tagBalance = 0.0.obs;
   final RxDouble maxRecharge = 10000.0.obs;
   final RxString tagStatus = 'Active'.obs;
+  final RxBool isVerifiedTag = false.obs;
+  final RxString fetchMessage = ''.obs;
   final RxDouble enteredAmount = 0.0.obs;
 
   final List<int> quickAmounts = const [200, 500, 1000];
@@ -227,8 +229,15 @@ class FastagController extends GetxController {
       return;
     }
 
-    final bank = selectedBank.value ?? popularBanks[5]; // Default Airtel Payments Bank if auto-detect
-    selectedBank.value = bank;
+    final bank = selectedBank.value;
+    if (bank == null) {
+      Get.snackbar(
+        'Select FASTag Bank',
+        'Please select your FASTag issuing bank from the list above first.',
+        backgroundColor: Colors.orange.shade100,
+      );
+      return;
+    }
 
     isFetching.value = true;
     try {
@@ -248,6 +257,8 @@ class FastagController extends GetxController {
         tagBalance.value = (d['balance'] as num?)?.toDouble() ?? 0.0;
         maxRecharge.value = (d['maxRecharge'] as num?)?.toDouble() ?? 10000.0;
         tagStatus.value = (d['tagStatus'] ?? 'Active').toString();
+        isVerifiedTag.value = d['isVerified'] == true;
+        fetchMessage.value = (d['fetchMessage'] ?? '').toString();
         vehicleController.text = vehicle;
         hasFetchedTag.value = true;
       } else {
