@@ -403,11 +403,10 @@ class RechargeController extends GetxController with GetSingleTickerProviderStat
           'Data': plan.data,
           'Voice': plan.talktime,
         },
-        onConfirmPayment: (mode) {
-          Get.back();
+        onConfirmPayment: (mode) async {
           selectedPaymentMode.value = mode;
           if (mode == 'Cashfree UPI') {
-            _executeCashfreeRecharge(
+            await _executeCashfreeRecharge(
               amount: plan.amount,
               mobile: phone,
               operator: selectedMobileOperator.value.name,
@@ -416,11 +415,13 @@ class RechargeController extends GetxController with GetSingleTickerProviderStat
               serviceType: 'Mobile Recharge',
             );
           } else {
-            _executeRecharge(plan);
+            await _executeRecharge(plan);
           }
         },
       ),
       isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
       backgroundColor: Colors.transparent,
     );
   }
@@ -465,6 +466,8 @@ class RechargeController extends GetxController with GetSingleTickerProviderStat
         Get.snackbar('Error', 'Invalid Cashfree order generated', backgroundColor: Colors.red.shade100);
         return;
       }
+
+      if (Get.isBottomSheetOpen ?? false) Get.back();
 
       // If order is simulated, avoid passing invalid token to native SDK
       if (paymentSessionId.startsWith('session_sim_')) {
@@ -568,6 +571,7 @@ class RechargeController extends GetxController with GetSingleTickerProviderStat
         );
       }
     } catch (e) {
+      if (Get.isBottomSheetOpen ?? false) Get.back();
       Get.snackbar('Error', e.toString(), backgroundColor: Colors.red.shade100);
     } finally {
       isProcessingPayment.value = false;
@@ -715,11 +719,13 @@ class RechargeController extends GetxController with GetSingleTickerProviderStat
       );
 
       if (res.success && res.data != null) {
+        if (Get.isBottomSheetOpen ?? false) Get.back();
         if (Get.isRegistered<HomeController>()) {
           Get.find<HomeController>().fetchDashboardData();
         }
         Get.off(() => PaymentSuccessView(result: res.data!));
       } else {
+        if (Get.isBottomSheetOpen ?? false) Get.back();
         if (res.message.toLowerCase().contains('insufficient') || res.message.toLowerCase().contains('recharge your wallet')) {
           Get.defaultDialog(
             title: 'Low Wallet Balance',
@@ -755,6 +761,7 @@ class RechargeController extends GetxController with GetSingleTickerProviderStat
         }
       }
     } catch (e) {
+      if (Get.isBottomSheetOpen ?? false) Get.back();
       Get.snackbar('Error', e.toString(), backgroundColor: Colors.red.shade100);
     } finally {
       isProcessingPayment.value = false;
@@ -785,11 +792,10 @@ class RechargeController extends GetxController with GetSingleTickerProviderStat
           'Operator': selectedDthOperator.value.name,
           'Circle': 'All India',
         },
-        onConfirmPayment: (mode) {
-          Get.back();
+        onConfirmPayment: (mode) async {
           selectedPaymentMode.value = mode;
           if (mode == 'Cashfree UPI') {
-            _executeCashfreeRecharge(
+            await _executeCashfreeRecharge(
               amount: amt,
               mobile: subId,
               operator: selectedDthOperator.value.name,
@@ -798,11 +804,13 @@ class RechargeController extends GetxController with GetSingleTickerProviderStat
               serviceType: 'DTH Recharge',
             );
           } else {
-            _executeDthDirectRecharge(subId, amt);
+            await _executeDthDirectRecharge(subId, amt);
           }
         },
       ),
       isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
       backgroundColor: Colors.transparent,
     );
   }
@@ -820,14 +828,17 @@ class RechargeController extends GetxController with GetSingleTickerProviderStat
       );
 
       if (res.success && res.data != null) {
+        if (Get.isBottomSheetOpen ?? false) Get.back();
         if (Get.isRegistered<HomeController>()) {
           Get.find<HomeController>().fetchDashboardData();
         }
         Get.off(() => PaymentSuccessView(result: res.data!));
       } else {
+        if (Get.isBottomSheetOpen ?? false) Get.back();
         Get.snackbar('Error', res.message, backgroundColor: Colors.red.shade100);
       }
     } catch (e) {
+      if (Get.isBottomSheetOpen ?? false) Get.back();
       Get.snackbar('Error', e.toString(), backgroundColor: Colors.red.shade100);
     } finally {
       isProcessingPayment.value = false;

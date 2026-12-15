@@ -31,6 +31,9 @@ class ConfirmBottomSheet extends StatefulWidget {
 
 class _ConfirmBottomSheetState extends State<ConfirmBottomSheet> {
   late String _selectedMode;
+  bool _isSubmitting = false;
+
+  bool get _isBusy => widget.isLoading || _isSubmitting;
 
   @override
   void initState() {
@@ -45,30 +48,32 @@ class _ConfirmBottomSheetState extends State<ConfirmBottomSheet> {
     final hasEnoughBalance = widget.walletBalance >= widget.amount;
     final shortfall = (widget.amount - widget.walletBalance).clamp(0.0, double.infinity);
 
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(28),
-          topRight: Radius.circular(28),
+    return PopScope(
+      canPop: !_isBusy,
+      child: Container(
+        padding: const EdgeInsets.all(24),
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(28),
+            topRight: Radius.circular(28),
+          ),
         ),
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(widget.title, style: AppTypography.title.copyWith(color: AppColors.navyText)),
-                IconButton(
-                  icon: const Icon(Icons.close_rounded),
-                  onPressed: () => Get.back(),
-                ),
-              ],
-            ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(widget.title, style: AppTypography.title.copyWith(color: AppColors.navyText)),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded),
+                    onPressed: _isBusy ? null : () => Get.back(),
+                  ),
+                ],
+              ),
             const SizedBox(height: 12),
             Center(
               child: Text(
@@ -334,22 +339,47 @@ class _ConfirmBottomSheetState extends State<ConfirmBottomSheet> {
 
             const SizedBox(height: 22),
             AppButton(
-              text: _selectedMode == 'Cashfree UPI'
-                  ? 'Pay ${Formatters.formatCurrency(widget.amount)} via UPI'
-                  : 'Pay ${Formatters.formatCurrency(widget.amount)} via Wallet',
-              isLoading: widget.isLoading,
-              onPressed: () {
-                if (widget.onConfirmPayment != null) {
-                  widget.onConfirmPayment!(_selectedMode);
-                } else if (widget.onConfirm != null) {
-                  widget.onConfirm!();
-                }
-              },
+              text: _isBusy
+                  ? 'Processing Recharge...'
+                  : (_selectedMode == 'Cashfree UPI'
+                      ? 'Pay ${Formatters.formatCurrency(widget.amount)} via UPI'
+                      : 'Pay ${Formatters.formatCurrency(widget.amount)} via Wallet'),
+              isLoading: _isBusy,
+              onPressed: _isBusy
+                  ? null
+                  : () async {
+                      setState(() => _isSubmitting = true);
+                      try {
+                        if (widget.onConfirmPayment != null) {
+                          await Future.sync(() => widget.onConfirmPayment!(_selectedMode));
+                        } else if (widget.onConfirm != null) {
+                          await Future.sync(() => widget.onConfirm!());
+                        }
+                      } finally {
+                        if (mounted) {
+                          setState(() => _isSubmitting = false);
+                        }
+                      }
+                    },
               type: ButtonType.orangePrimary,
             ),
+            if (_isBusy) ...[
+              const SizedBox(height: 10),
+              const Center(
+                child: Text(
+                  'Processing your request, please wait...',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
           ],
         ),
+      ),
       ),
     );
   }

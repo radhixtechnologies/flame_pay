@@ -302,9 +302,8 @@ class FastagController extends GetxController {
           'FASTag Bank': bank.fullName,
           'Owner Name': ownerName.value,
         },
-        onConfirmPayment: (mode) {
-          Get.back();
-          _executeFastagRecharge(
+        onConfirmPayment: (mode) async {
+          await _executeFastagRecharge(
             vehicle: vehicle,
             bank: bank,
             amount: amt,
@@ -313,6 +312,8 @@ class FastagController extends GetxController {
         },
       ),
       isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
       backgroundColor: Colors.transparent,
     );
   }
@@ -339,11 +340,13 @@ class FastagController extends GetxController {
       );
 
       if (res.success && res.data != null) {
+        if (Get.isBottomSheetOpen ?? false) Get.back();
         if (Get.isRegistered<HomeController>()) {
           Get.find<HomeController>().fetchDashboardData();
         }
         Get.off(() => PaymentSuccessView(result: res.data!));
       } else {
+        if (Get.isBottomSheetOpen ?? false) Get.back();
         Get.snackbar(
           'Recharge Failed',
           res.message.isNotEmpty ? res.message : 'FASTag recharge failed.',
@@ -351,6 +354,7 @@ class FastagController extends GetxController {
         );
       }
     } catch (e) {
+      if (Get.isBottomSheetOpen ?? false) Get.back();
       Get.snackbar('Error', e.toString(), backgroundColor: Colors.red.shade100);
     } finally {
       isRecharging.value = false;
