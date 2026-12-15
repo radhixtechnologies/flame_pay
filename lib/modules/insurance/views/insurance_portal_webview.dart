@@ -30,6 +30,16 @@ class _InsurancePortalWebViewState extends State<InsurancePortalWebView> {
           onProgress: (p) {
             if (mounted) setState(() => _progress = p);
           },
+          onPageFinished: (url) async {
+            if (url.contains('Cyrus_Insurance.aspx')) {
+              await _webController.runJavaScript('''
+                (function() {
+                  var f = document.getElementById('retForm');
+                  if (f) { f.submit(); }
+                })();
+              ''');
+            }
+          },
         ),
       )
       ..loadRequest(Uri.parse(widget.url));
