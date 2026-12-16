@@ -14,6 +14,8 @@ class BillPaymentController extends GetxController {
 
   final RxString selectedCategory = 'electricity'.obs;
   final Rx<OperatorModel> selectedBiller = MockRechargeData.billers.first.obs;
+  final RxMap<String, List<OperatorModel>> liveBillersByCategory = <String, List<OperatorModel>>{}.obs;
+  final RxBool isLoadingBillers = false.obs;
 
   final Rx<BillFetchModel?> fetchedBill = Rx<BillFetchModel?>(null);
   final RxBool isFetchingBill = false.obs;
@@ -54,12 +56,34 @@ class BillPaymentController extends GetxController {
       selectedCategory.value = cat;
     }
     updateBillerForCategory();
+    fetchLiveBillers(selectedCategory.value);
   }
 
   void onSelectCategory(String catId) {
     selectedCategory.value = catId;
     updateBillerForCategory();
     fetchedBill.value = null;
+    fetchLiveBillers(catId);
+  }
+
+  Future<void> fetchLiveBillers(String catId) async {
+    isLoadingBillers.value = true;
+    try {
+      final res = await _repo.getBillOperators(catId);
+      if (res.success && res.data != null && res.data!.isNotEmpty) {
+        liveBillersByCategory[catId] = res.data!;
+        if (selectedCategory.value == catId) {
+          final currentId = selectedBiller.value.id;
+          final stillExists = res.data!.any((b) => b.id == currentId);
+          if (!stillExists) {
+            selectedBiller.value = res.data!.first;
+          }
+        }
+      }
+    } catch (_) {
+    } finally {
+      isLoadingBillers.value = false;
+    }
   }
 
   void updateBillerForCategory() {
@@ -71,6 +95,10 @@ class BillPaymentController extends GetxController {
 
   List<OperatorModel> get billersForCategory {
     final cat = selectedCategory.value;
+    final live = liveBillersByCategory[cat];
+    if (live != null && live.isNotEmpty) {
+      return live;
+    }
     return MockRechargeData.billers.where((b) {
       if (cat == 'loan_emi' || cat == 'emi') {
         return b.type == 'loan_emi' || b.type == 'emi';

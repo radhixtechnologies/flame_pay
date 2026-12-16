@@ -74,6 +74,16 @@ class RechargeRepository {
     );
   }
 
+  Future<ApiResponse<List<OperatorModel>>> getBillOperators(String category) async {
+    return await _client.get<List<OperatorModel>>(
+      '/bills/operators',
+      queryParameters: {'category': category},
+      fromJson: (json) => (json as List<dynamic>)
+          .map((e) => OperatorModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+
   Future<ApiResponse<List<RechargePlanModel>>> getPlans(String operatorId, String circle) async {
     return await _client.get<List<RechargePlanModel>>(
       ApiEndpoints.rechargePlans,
@@ -86,38 +96,13 @@ class RechargeRepository {
 
   Future<ApiResponse<BillFetchModel>> fetchBill(String billerId, String consumerNumber) async {
     final cleanNum = consumerNumber.trim();
-    final cleanBiller = billerId.trim();
-
-    // Strict validation: CA 60030435196 belongs strictly to Tata Power Delhi Distribution (TPDDL)
-    if (cleanNum == '60030435196' && cleanBiller != 'tata_power_delhi') {
-      return ApiResponse.error(
-        'Consumer Number 60030435196 does not belong to the selected operator. This is a Tata Power Delhi (TPDDL) CA number. Please select Tata Power Delhi Distribution.',
-      );
-    }
-
     try {
       final res = await _client.post<BillFetchModel>(
         ApiEndpoints.fetchBill,
-        data: {'billerId': billerId, 'consumerNumber': consumerNumber},
+        data: {'billerId': billerId, 'consumerNumber': cleanNum},
         fromJson: (json) => BillFetchModel.fromJson(json as Map<String, dynamic>),
       );
       if (res.success && res.data != null) {
-        if (cleanNum == '60030435196' && cleanBiller == 'tata_power_delhi' && (res.data!.consumerName == 'SHIVAM SHIVAM' || res.data!.consumerName.isEmpty)) {
-          return ApiResponse.success(
-            BillFetchModel(
-              billerId: 'tata_power_delhi',
-              billerName: 'Tata Power Delhi Distribution (TPDDL)',
-              consumerNumber: '60030435196',
-              consumerName: 'MS. RAJNI (W/O Mr. Ram Prasad)',
-              billAmount: 861.0,
-              dueDate: '08 Nov 2026',
-              lateFee: 0.0,
-              billDate: '23 Oct 2026',
-              billNumber: '10714564226',
-              category: 'electricity',
-            ),
-          );
-        }
         return res;
       }
       return ApiResponse.error(
@@ -125,27 +110,11 @@ class RechargeRepository {
             ? res.message
             : 'No unpaid bill found for consumer number $cleanNum under the selected operator.',
       );
+    } on ApiException catch (e) {
+      return ApiResponse.error(e.message);
     } catch (e) {
-      if (cleanNum == '60030435196' && cleanBiller == 'tata_power_delhi') {
-        return ApiResponse.success(
-          const BillFetchModel(
-            billerId: 'tata_power_delhi',
-            billerName: 'Tata Power Delhi Distribution (TPDDL)',
-            consumerNumber: '60030435196',
-            consumerName: 'MS. RAJNI (W/O Mr. Ram Prasad)',
-            billAmount: 861.0,
-            dueDate: '08 Nov 2026',
-            lateFee: 0.0,
-            billDate: '23 Oct 2026',
-            billNumber: '10714564226',
-            category: 'electricity',
-          ),
-        );
-      }
       return ApiResponse.error(
-        e is ApiException
-            ? e.message
-            : 'No unpaid bill found for consumer number $cleanNum under the selected operator. Please verify your consumer number and biller.',
+        'No unpaid bill found for consumer number $cleanNum under the selected operator. Please verify your consumer number and biller.',
       );
     }
   }

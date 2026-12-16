@@ -560,7 +560,8 @@ class LoanView extends GetView<LoanController> {
 
   Widget _buildCalculatorCard(BuildContext context, LoanOfferModel offer, LoanCalculationModel? calc) {
     final quickAmounts = [100000.0, 500000.0, 1000000.0, 2500000.0, 5000000.0, 10000000.0];
-    final quickTenures = [6, 12, 18, 24, 36];
+    final quickTenures = [12, 24, 36, 60, 120, 180];
+    final maxTenure = offer.maxTenureMonths < 180 ? 180 : offer.maxTenureMonths;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -573,6 +574,30 @@ class LoanView extends GetView<LoanController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text('Select Loan Type', style: AppTypography.bodyBold.copyWith(color: AppColors.navyText)),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: controller.loanTypes.map((type) {
+              return Obx(() {
+                final isSelected = controller.selectedLoanType.value == type;
+                return ChoiceChip(
+                  label: Text(type),
+                  selected: isSelected,
+                  selectedColor: AppColors.primaryBlue,
+                  labelStyle: TextStyle(
+                    color: isSelected ? Colors.white : AppColors.navyText,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  backgroundColor: AppColors.tintBlue,
+                  onSelected: (_) => controller.updateLoanType(type),
+                );
+              });
+            }).toList(),
+          ),
+          const Divider(height: 28, color: AppColors.border),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -638,11 +663,15 @@ class LoanView extends GetView<LoanController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(child: Text('Repayment Tenure', style: AppTypography.bodyBold.copyWith(color: AppColors.navyText))),
-              Obx(() => Text(
-                    '${controller.tenureMonths.value} Months',
-                    style: AppTypography.title.copyWith(color: AppColors.primaryBlue, fontWeight: FontWeight.bold),
-                  )),
+              Expanded(child: Text('Repayment Tenure (Up to 15 Years)', style: AppTypography.bodyBold.copyWith(color: AppColors.navyText))),
+              Obx(() {
+                final m = controller.tenureMonths.value;
+                final yrs = (m / 12).toStringAsFixed(m % 12 == 0 ? 0 : 1);
+                return Text(
+                  '${m}M ($yrs ${yrs == '1' ? 'Yr' : 'Yrs'})',
+                  style: AppTypography.title.copyWith(color: AppColors.primaryBlue, fontWeight: FontWeight.bold),
+                );
+              }),
             ],
           ),
           const SizedBox(height: 8),
@@ -653,10 +682,10 @@ class LoanView extends GetView<LoanController> {
                   thumbColor: AppColors.accentOrange,
                 ),
                 child: Slider(
-                  value: controller.tenureMonths.value.toDouble(),
+                  value: controller.tenureMonths.value.toDouble().clamp(offer.minTenureMonths.toDouble(), maxTenure.toDouble()),
                   min: offer.minTenureMonths.toDouble(),
-                  max: offer.maxTenureMonths.toDouble(),
-                  divisions: 11,
+                  max: maxTenure.toDouble(),
+                  divisions: (maxTenure - offer.minTenureMonths) > 0 ? (maxTenure - offer.minTenureMonths) : 1,
                   onChanged: (v) => controller.updateTenure(v.toInt()),
                 ),
               )),
@@ -668,10 +697,11 @@ class LoanView extends GetView<LoanController> {
               children: quickTenures.map((m) {
                 return Obx(() {
                   final isSelected = controller.tenureMonths.value == m;
+                  final label = m >= 12 ? '${m ~/ 12}Y (${m}M)' : '${m}M';
                   return Padding(
                     padding: const EdgeInsets.only(right: 8.0),
                     child: ChoiceChip(
-                      label: Text('${m}M'),
+                      label: Text(label),
                       selected: isSelected,
                       selectedColor: AppColors.primaryBlue,
                       labelStyle: TextStyle(
@@ -807,7 +837,7 @@ class LoanView extends GetView<LoanController> {
     final ifscCtrl = TextEditingController();
     final companyCtrl = TextEditingController();
     final incomeCtrl = TextEditingController();
-    String purpose = 'Personal Expense';
+    String purpose = controller.selectedLoanType.value;
     String employmentType = 'Salaried';
 
     // 4 Mandatory Loan Approval Documents

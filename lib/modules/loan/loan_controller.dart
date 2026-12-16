@@ -15,6 +15,13 @@ class LoanController extends GetxController {
 
   final RxDouble loanAmount = 100000.0.obs;
   final RxInt tenureMonths = 12.obs;
+  final RxString selectedLoanType = 'Personal Loan'.obs;
+  final List<String> loanTypes = const [
+    'Home Loan',
+    'Loan Against Property',
+    'Personal Loan',
+    'Business Loan',
+  ];
   final Rx<LoanCalculationModel?> calculation = Rx<LoanCalculationModel?>(null);
 
   final RxBool isSubmitting = false.obs;
@@ -67,6 +74,10 @@ class LoanController extends GetxController {
   void updateTenure(int val) {
     tenureMonths.value = val;
     recalculate();
+  }
+
+  void updateLoanType(String type) {
+    selectedLoanType.value = type;
   }
 
   void recalculate() {
