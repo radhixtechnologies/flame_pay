@@ -392,10 +392,29 @@ class FastagView extends GetView<FastagController> {
                                   style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                                 ),
                                 const SizedBox(height: 6),
-                                Obx(() => Text(
+                                Obx(() {
+                                  if (controller.hasWalletBalance.value) {
+                                    return Text(
                                       'Current Balance: ${Formatters.formatCurrency(controller.tagBalance.value)}',
                                       style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: AppColors.primaryBlue),
-                                    )),
+                                    );
+                                  }
+                                  final due = controller.dueAmount.value;
+                                  return Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      if (due > 0)
+                                        Text(
+                                          'Min / Due Amount: ${Formatters.formatCurrency(due)}',
+                                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.primaryBlue),
+                                        ),
+                                      const Text(
+                                        'Tag Balance: Not shared by bank on BBPS',
+                                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+                                      ),
+                                    ],
+                                  );
+                                }),
                                 Obx(() {
                                   if (controller.isVerifiedTag.value || controller.fetchMessage.value.isEmpty) {
                                     return const SizedBox.shrink();

@@ -38,6 +38,8 @@ class FastagController extends GetxController {
   // Fetched tag details
   final RxString ownerName = 'Vehicle Owner'.obs;
   final RxDouble tagBalance = 0.0.obs;
+  final RxBool hasWalletBalance = true.obs;
+  final RxDouble dueAmount = 0.0.obs;
   final RxDouble maxRecharge = 10000.0.obs;
   final RxString tagStatus = 'Active'.obs;
   final RxBool isVerifiedTag = false.obs;
@@ -59,7 +61,7 @@ class FastagController extends GetxController {
       id: 'icici_fastag',
       shortName: 'ICICI Bank',
       fullName: 'ICICI Bank Fastag',
-      cyrusOp: 'ICICIFT',
+      cyrusOp: 'IND11008',
       badgeColor: Color(0xFFE06319),
       badgeText: 'ICICI',
     ),
@@ -99,7 +101,7 @@ class FastagController extends GetxController {
       id: 'axis_fastag',
       shortName: 'Axis Bank',
       fullName: 'Axis Bank FASTag',
-      cyrusOp: 'IND11004',
+      cyrusOp: 'AXISFT',
       badgeColor: Color(0xFF97144D),
       badgeText: 'AXIS',
     ),
@@ -150,7 +152,7 @@ class FastagController extends GetxController {
       id: 'idbi_fastag',
       shortName: 'IDBI Bank',
       fullName: 'IDBI Bank Fastag',
-      cyrusOp: 'IND11002',
+      cyrusOp: 'IDBIFT',
       badgeColor: Color(0xFF007A5E),
       badgeText: 'IDBI',
     ),
@@ -259,6 +261,8 @@ class FastagController extends GetxController {
         }
         ownerName.value = (d['ownerName'] ?? 'Vehicle Owner').toString();
         tagBalance.value = (d['balance'] as num?)?.toDouble() ?? 0.0;
+        hasWalletBalance.value = d['hasWalletBalance'] == true;
+        dueAmount.value = (d['dueAmount'] as num?)?.toDouble() ?? 0.0;
         maxRecharge.value = (d['maxRecharge'] as num?)?.toDouble() ?? 10000.0;
         tagStatus.value = (d['tagStatus'] ?? 'Active').toString();
         isVerifiedTag.value = d['isVerified'] == true;
