@@ -181,12 +181,52 @@ class FastagController extends GetxController {
       badgeText: 'KBL',
     ),
     FastagBankItem(
+      id: 'sbi_fastag',
+      shortName: 'SBI\nFASTag',
+      fullName: 'State Bank of India - NETC FASTag',
+      cyrusOp: 'IND11011',
+      badgeColor: Color(0xFF1D4ED8),
+      badgeText: 'SBI',
+    ),
+    FastagBankItem(
       id: 'jk_fastag',
       shortName: 'J&K Bank',
       fullName: 'Jammu and Kashmir Bank Fastag',
       cyrusOp: 'JaKBF',
       badgeColor: Color(0xFF047857),
       badgeText: 'JKB',
+    ),
+    FastagBankItem(
+      id: 'canara_fastag',
+      shortName: 'Canara\nBank',
+      fullName: 'Canara Bank Fastag',
+      cyrusOp: 'IND11400',
+      badgeColor: Color(0xFF0369A1),
+      badgeText: 'CNRB',
+    ),
+    FastagBankItem(
+      id: 'au_fastag',
+      shortName: 'AU Bank',
+      fullName: 'AU Bank Fastag',
+      cyrusOp: 'IND11421',
+      badgeColor: Color(0xFF7E22CE),
+      badgeText: 'AU',
+    ),
+    FastagBankItem(
+      id: 'yes_fastag',
+      shortName: 'Yes Bank',
+      fullName: 'Yes Bank FASTag',
+      cyrusOp: 'IND12340',
+      badgeColor: Color(0xFF1E3A8A),
+      badgeText: 'YES',
+    ),
+    FastagBankItem(
+      id: 'bajaj_fastag',
+      shortName: 'Bajaj Pay',
+      fullName: 'Bajaj Pay FASTag',
+      cyrusOp: 'IND12276',
+      badgeColor: Color(0xFF0284C7),
+      badgeText: 'BAJAJ',
     ),
   ];
 
@@ -256,8 +296,16 @@ class FastagController extends GetxController {
         );
         if (matchedBank != null) {
           selectedBank.value = matchedBank;
-        } else if (selectedBank.value == null) {
-          selectedBank.value = popularBanks[5];
+        } else {
+          final resolvedName = (d['bankName'] ?? 'FASTag Bank').toString();
+          selectedBank.value = FastagBankItem(
+            id: returnedBankId.isNotEmpty ? returnedBankId : 'fastag_bank',
+            shortName: resolvedName,
+            fullName: resolvedName,
+            cyrusOp: returnedOp.isNotEmpty ? returnedOp : 'APBFT',
+            badgeColor: const Color(0xFF1D4ED8),
+            badgeText: resolvedName.split(' ').first.toUpperCase(),
+          );
         }
         ownerName.value = (d['ownerName'] ?? 'Vehicle Owner').toString();
         tagBalance.value = (d['balance'] as num?)?.toDouble() ?? 0.0;
