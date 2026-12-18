@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../core/network/api_exception.dart';
+import '../../core/services/auth_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/cibil_model.dart';
 import '../../data/repositories/financial_services_repository.dart';
@@ -204,10 +205,19 @@ class CibilController extends GetxController {
 
     isChecking.value = true;
     try {
+      String? userPhone;
+      if (Get.isRegistered<AuthService>()) {
+        final rawPhone = Get.find<AuthService>().currentUser.value?.phone ?? '';
+        final digits = rawPhone.replaceAll(RegExp(r'[^0-9]'), '');
+        if (digits.length >= 10) {
+          userPhone = digits.substring(digits.length - 10);
+        }
+      }
       final res = await _repo.checkCibilScore(
         pan: pan,
         fullName: name,
         dob: dobController.text.trim(),
+        mobile: userPhone,
         gender: selectedGender.value,
       );
 
