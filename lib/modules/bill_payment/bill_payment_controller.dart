@@ -11,6 +11,8 @@ class BillPaymentController extends GetxController {
 
   final consumerNumberController = TextEditingController();
   final promoCodeController = TextEditingController();
+  final customAmountController = TextEditingController();
+  final RxDouble customAmount = 0.0.obs;
 
   final RxString selectedCategory = 'electricity'.obs;
   final Rx<OperatorModel> selectedBiller = MockRechargeData.billers.first.obs;
@@ -220,6 +222,8 @@ class BillPaymentController extends GetxController {
     try {
       final res = await _repo.fetchBill(selectedBiller.value.id, consumerNum);
       if (res.success && res.data != null) {
+        customAmountController.clear();
+        customAmount.value = 0.0;
         fetchedBill.value = res.data;
       } else {
         Get.snackbar('Error', res.message, backgroundColor: Colors.red.shade100);
@@ -248,12 +252,19 @@ class BillPaymentController extends GetxController {
 
   double get finalPayableAmount {
     if (fetchedBill.value == null) return 0.0;
-    final total = fetchedBill.value!.billAmount - discountAmount.value;
+    final baseAmt = fetchedBill.value!.billAmount > 0
+        ? fetchedBill.value!.billAmount
+        : customAmount.value;
+    final total = baseAmt - discountAmount.value;
     return total > 0 ? total : 0.0;
   }
 
   Future<void> payBill() async {
     if (fetchedBill.value == null) return;
+    if (finalPayableAmount < 10) {
+      Get.snackbar('Amount Required', 'Please enter a valid bill amount (minimum ₹10)', backgroundColor: Colors.orange.shade100);
+      return;
+    }
 
     isPayingBill.value = true;
     try {
@@ -281,6 +292,7 @@ class BillPaymentController extends GetxController {
   void onClose() {
     consumerNumberController.dispose();
     promoCodeController.dispose();
+    customAmountController.dispose();
     super.onClose();
   }
 }

@@ -172,6 +172,35 @@ class BillPaymentView extends GetView<BillPaymentController> {
                 children: [
                   BillDetailsCard(bill: bill),
 
+                  if (bill.billAmount <= 0) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.4)),
+                      ),
+                      child: Row(
+                        children: [
+                          const Text('₹', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.navyText)),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: TextField(
+                              controller: controller.customAmountController,
+                              keyboardType: TextInputType.number,
+                              onChanged: (v) => controller.customAmount.value = double.tryParse(v.trim()) ?? 0.0,
+                              decoration: const InputDecoration(
+                                hintText: 'Enter Bill Amount to Pay (Direct Pay)',
+                                border: InputBorder.none,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+
                   const SizedBox(height: 20),
 
                   // Promo Code Input Box
