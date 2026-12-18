@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shimmer/shimmer.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/state_view.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/blue_header_scaffold.dart';
@@ -80,14 +82,27 @@ class WalletView extends GetView<WalletController> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Obx(() => Text(
-                          Formatters.formatCurrency(controller.balance.value),
-                          style: AppTypography.display.copyWith(
-                            color: Colors.white,
-                            fontSize: 32,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        )),
+                    Obx(() => controller.viewState.value == ViewState.loading
+                        ? Shimmer.fromColors(
+                            baseColor: Colors.white.withValues(alpha: 0.25),
+                            highlightColor: Colors.white.withValues(alpha: 0.55),
+                            child: Container(
+                              width: 150,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                          )
+                        : Text(
+                            Formatters.formatCurrency(controller.balance.value),
+                            style: AppTypography.display.copyWith(
+                              color: Colors.white,
+                              fontSize: 32,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          )),
                     const SizedBox(height: 18),
                     const Divider(color: Colors.white24),
                     const SizedBox(height: 8),

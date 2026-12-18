@@ -14,7 +14,7 @@ class HomeController extends GetxController {
   final AuthService authService = Get.find<AuthService>();
 
   final Rx<ViewState> viewState = ViewState.loading.obs;
-  final RxDouble walletBalance = 2580.0.obs;
+  final RxDouble walletBalance = 0.0.obs;
   final RxList<TransactionModel> recentTransactions = <TransactionModel>[].obs;
   final RxList<OfferModel> offers = <OfferModel>[].obs;
 

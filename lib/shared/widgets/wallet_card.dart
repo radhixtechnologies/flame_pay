@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shimmer/shimmer.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/formatters.dart';
@@ -7,12 +8,14 @@ import '../../app/routes/app_routes.dart';
 
 class WalletCard extends StatelessWidget {
   final double balance;
+  final bool isLoading;
   final VoidCallback? onAddMoney;
   final VoidCallback? onTap;
 
   const WalletCard({
     super.key,
     required this.balance,
+    this.isLoading = false,
     this.onAddMoney,
     this.onTap,
   });
@@ -64,19 +67,32 @@ class WalletCard extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 3),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          Formatters.formatCurrency(balance),
-                          style: AppTypography.h1.copyWith(
-                            color: AppColors.navyText,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.3,
-                          ),
-                        ),
-                      ),
+                      isLoading
+                          ? Shimmer.fromColors(
+                              baseColor: const Color(0xFFE2E8F0),
+                              highlightColor: const Color(0xFFF8FAFC),
+                              child: Container(
+                                width: 120,
+                                height: 26,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                            )
+                          : FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                Formatters.formatCurrency(balance),
+                                style: AppTypography.h1.copyWith(
+                                  color: AppColors.navyText,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.3,
+                                ),
+                              ),
+                            ),
                     ],
                   ),
                 ),

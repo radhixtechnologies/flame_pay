@@ -18,9 +18,9 @@ class WalletController extends GetxController with WidgetsBindingObserver {
   Map<String, dynamic>? _pendingCashfreeTopup;
 
   final Rx<ViewState> viewState = ViewState.loading.obs;
-  final RxDouble balance = 2580.00.obs;
+  final RxDouble balance = 0.0.obs;
   final RxDouble monthlyLimit = 50000.00.obs;
-  final RxDouble spentThisMonth = 4280.00.obs;
+  final RxDouble spentThisMonth = 0.0.obs;
 
   final RxList<TransactionModel> transactions = <TransactionModel>[].obs;
 

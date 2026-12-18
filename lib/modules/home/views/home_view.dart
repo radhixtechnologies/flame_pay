@@ -191,6 +191,7 @@ class HomeView extends GetView<HomeController> {
                         // Wallet Card inside natural layout (100% responsive and clickable)
                         Obx(() => WalletCard(
                               balance: controller.walletBalance.value,
+                              isLoading: controller.viewState.value == ViewState.loading,
                               onAddMoney: () => Get.to(() => const AddMoneyView()),
                               onTap: () => Get.toNamed(AppRoutes.wallet),
                             )),
