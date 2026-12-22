@@ -94,12 +94,21 @@ class RechargeRepository {
     );
   }
 
-  Future<ApiResponse<BillFetchModel>> fetchBill(String billerId, String consumerNumber) async {
+  Future<ApiResponse<BillFetchModel>> fetchBill(
+    String billerId,
+    String consumerNumber, {
+    String? mobile,
+  }) async {
     final cleanNum = consumerNumber.trim();
+    final cleanMobile = (mobile ?? '').replaceAll(RegExp(r'[^0-9]'), '');
     try {
       final res = await _client.post<BillFetchModel>(
         ApiEndpoints.fetchBill,
-        data: {'billerId': billerId, 'consumerNumber': cleanNum},
+        data: {
+          'billerId': billerId,
+          'consumerNumber': cleanNum,
+          if (cleanMobile.length >= 10) 'mobile': cleanMobile.substring(cleanMobile.length - 10),
+        },
         fromJson: (json) => BillFetchModel.fromJson(json as Map<String, dynamic>),
       );
       if (res.success && res.data != null) {

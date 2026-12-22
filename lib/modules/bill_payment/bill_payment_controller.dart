@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_cashfree_pg_sdk/api/cfpayment/cfwebcheckoutpayment.dart';
+import 'package:flutter_cashfree_pg_sdk/api/cfpaymentgateway/cfpaymentgatewayservice.dart';
+import 'package:flutter_cashfree_pg_sdk/api/cfsession/cfsession.dart';
+import 'package:flutter_cashfree_pg_sdk/api/cferrorresponse/cferrorresponse.dart';
+import 'package:flutter_cashfree_pg_sdk/utils/cfenums.dart';
 import 'package:get/get.dart';
-import '../../shared/widgets/cashfree_checkout_webview.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/services/auth_service.dart';
 import '../../data/models/operator_model.dart';
 import '../../data/models/bill_fetch_model.dart';
@@ -17,6 +22,7 @@ class BillPaymentController extends GetxController with WidgetsBindingObserver {
   Map<String, dynamic>? _pendingCashfreeBill;
 
   final consumerNumberController = TextEditingController();
+  final registeredMobileController = TextEditingController();
   final promoCodeController = TextEditingController();
   final customAmountController = TextEditingController();
   final RxDouble customAmount = 0.0.obs;
@@ -200,7 +206,15 @@ class BillPaymentController extends GetxController with WidgetsBindingObserver {
 
     isFetchingBill.value = true;
     try {
-      final res = await _repo.fetchBill(selectedBiller.value.id, consumerNum);
+      final mobileDigits = registeredMobileController.text.replaceAll(RegExp(r'[^0-9]'), '');
+      final customMobile = (selectedCategory.value == 'loan_emi' || selectedCategory.value == 'emi') && mobileDigits.length >= 10
+          ? mobileDigits.substring(mobileDigits.length - 10)
+          : null;
+      final res = await _repo.fetchBill(
+        selectedBiller.value.id,
+        consumerNum,
+        mobile: customMobile,
+      );
       if (res.success && res.data != null) {
         customAmountController.clear();
         customAmount.value = 0.0;
@@ -306,13 +320,42 @@ class BillPaymentController extends GetxController with WidgetsBindingObserver {
         return;
       }
 
-      await _openCashfreeWebCheckout(
-        checkoutUrl: checkoutUrl,
-        orderId: orderId,
-        paymentSessionId: paymentSessionId,
-        environment: envString,
-        amount: amt,
+      final cfGateway = CFPaymentGatewayService();
+      cfGateway.setCallback(
+        (String verifiedOrderId) {
+          _verifyCashfreeAndPayBill(
+            orderId: verifiedOrderId.isNotEmpty ? verifiedOrderId : orderId,
+            amount: amt,
+          );
+        },
+        (CFErrorResponse error, String failedOrderId) {
+          final code = error.getCode() ?? '';
+          final msg = error.getMessage() ?? '';
+          if (code == 'installer_package_not_approved' ||
+              msg.contains('not a trusted source') ||
+              code.contains('installer')) {
+            _openCashfreeWebCheckout(checkoutUrl: checkoutUrl, orderId: orderId, amount: amt);
+          } else {
+            Get.snackbar(
+              'Payment Notice',
+              msg.isNotEmpty ? msg : 'UPI payment was cancelled.',
+              backgroundColor: Colors.orange.shade100,
+            );
+          }
+        },
       );
+
+      try {
+        final cfSession = CFSessionBuilder()
+            .setEnvironment(envString == 'PROD' ? CFEnvironment.PRODUCTION : CFEnvironment.SANDBOX)
+            .setOrderId(orderId)
+            .setPaymentSessionId(paymentSessionId)
+            .build();
+        final cfPayment = CFWebCheckoutPaymentBuilder().setSession(cfSession).build();
+        cfGateway.doPayment(cfPayment);
+      } catch (_) {
+        await _openCashfreeWebCheckout(checkoutUrl: checkoutUrl, orderId: orderId, amount: amt);
+      }
     } catch (e) {
       Get.snackbar('Error', e.toString(), backgroundColor: Colors.red.shade100);
     } finally {
@@ -323,29 +366,24 @@ class BillPaymentController extends GetxController with WidgetsBindingObserver {
   Future<void> _openCashfreeWebCheckout({
     required String checkoutUrl,
     required String orderId,
-    required String paymentSessionId,
-    required String environment,
     required double amount,
   }) async {
-    final shouldVerify = await Get.to<bool>(
-      () => CashfreeCheckoutWebView(
-        checkoutUrl: checkoutUrl,
-        orderId: orderId,
-        paymentSessionId: paymentSessionId,
-        environment: environment,
-        amount: amount,
-        title: 'Pay Bill via Cashfree',
-      ),
-    );
-    _pendingCashfreeBill = null;
-    if (shouldVerify == true) {
-      await _verifyCashfreeAndPayBill(orderId: orderId, amount: amount);
-    } else {
-      Get.snackbar(
-        'Payment Cancelled',
-        'Bill payment was cancelled. No money was deducted.',
-        backgroundColor: Colors.orange.shade100,
-      );
+    if (checkoutUrl.isEmpty) {
+      Get.snackbar('Error', 'Unable to open Cashfree UPI checkout URL.', backgroundColor: Colors.red.shade100);
+      return;
+    }
+    try {
+      _pendingCashfreeBill = {'orderId': orderId, 'amount': amount};
+      final uri = Uri.parse(checkoutUrl);
+      bool launched = false;
+      try {
+        launched = await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+      } catch (_) {}
+      if (!launched) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    } catch (_) {
+      _pendingCashfreeBill = null;
     }
   }
 
@@ -403,6 +441,7 @@ class BillPaymentController extends GetxController with WidgetsBindingObserver {
   void onClose() {
     WidgetsBinding.instance.removeObserver(this);
     consumerNumberController.dispose();
+    registeredMobileController.dispose();
     promoCodeController.dispose();
     customAmountController.dispose();
     super.onClose();

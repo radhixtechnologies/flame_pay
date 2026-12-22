@@ -138,6 +138,43 @@ class BillPaymentView extends GetView<BillPaymentController> {
               ),
             ),
 
+            // Optional Registered Mobile Number Field for Loan / EMI Billers (e.g. IIFL Finance)
+            Obx(() {
+              final cat = controller.selectedCategory.value;
+              if (cat != 'loan_emi' && cat != 'emi') return const SizedBox.shrink();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 14),
+                  Text(
+                    'Registered Mobile Number (Loan Linked)',
+                    style: AppTypography.caption.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.border),
+                      boxShadow: const [AppColors.cardShadow],
+                    ),
+                    child: TextField(
+                      controller: controller.registeredMobileController,
+                      keyboardType: TextInputType.phone,
+                      maxLength: 10,
+                      decoration: const InputDecoration(
+                        hintText: 'Enter 10-digit loan registered mobile (optional)',
+                        border: InputBorder.none,
+                        counterText: '',
+                        prefixIcon: Icon(Icons.phone_outlined, color: AppColors.primaryBlue, size: 20),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }),
+
             const SizedBox(height: 24),
 
             // Fetched Bill Details or Loading
