@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -167,14 +168,18 @@ class LoginView extends GetView<LoginController> {
                         onPressed: controller.isSocialLoading.value ? () {} : controller.loginWithGoogle,
                       )),
 
-                  const SizedBox(height: 14),
+                  if (!kIsWeb &&
+                      (defaultTargetPlatform == TargetPlatform.iOS ||
+                          defaultTargetPlatform == TargetPlatform.macOS)) ...[
+                    const SizedBox(height: 14),
 
-                  // Continue with Apple
-                  Obx(() => _buildSocialButton(
-                        label: controller.isSocialLoading.value ? 'Signing in...' : 'Continue with Apple',
-                        icon: const Icon(Icons.apple, color: Colors.black, size: 24),
-                        onPressed: controller.isSocialLoading.value ? () {} : controller.loginWithApple,
-                      )),
+                    // Continue with Apple (Apple devices only)
+                    Obx(() => _buildSocialButton(
+                          label: controller.isSocialLoading.value ? 'Signing in...' : 'Continue with Apple',
+                          icon: const Icon(Icons.apple, color: Colors.black, size: 24),
+                          onPressed: controller.isSocialLoading.value ? () {} : controller.loginWithApple,
+                        )),
+                  ],
 
                   const SizedBox(height: 48),
 
