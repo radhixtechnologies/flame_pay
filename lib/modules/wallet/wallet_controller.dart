@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_cashfree_pg_sdk/api/cferrorresponse/cferrorresponse.dart';
-import 'package:flutter_cashfree_pg_sdk/api/cfpayment/cfwebcheckoutpayment.dart';
-import 'package:flutter_cashfree_pg_sdk/api/cfpaymentgateway/cfpaymentgatewayservice.dart';
-import 'package:flutter_cashfree_pg_sdk/api/cfsession/cfsession.dart';
-import 'package:flutter_cashfree_pg_sdk/utils/cfenums.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../shared/widgets/cashfree_checkout_webview.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/utils/validators.dart';
 import '../../data/repositories/wallet_repository.dart';
@@ -185,48 +181,13 @@ class WalletController extends GetxController with WidgetsBindingObserver {
         return;
       }
 
-      final cfGateway = CFPaymentGatewayService();
-      cfGateway.setCallback(
-        (String verifiedOrderId) {
-          _verifyCashfreeTopup(
-            orderId: verifiedOrderId.isNotEmpty ? verifiedOrderId : orderId,
-            amount: amt,
-          );
-        },
-        (CFErrorResponse error, String failedOrderId) {
-          final code = error.getCode() ?? '';
-          final msg = error.getMessage() ?? '';
-          debugPrint('[Cashfree Wallet SDK Error]: code=$code, msg=$msg');
-
-          if (code == 'installer_package_not_approved' ||
-              msg.contains('not a trusted source') ||
-              code.contains('installer')) {
-            _openCashfreeWebCheckout(checkoutUrl: checkoutUrl, orderId: orderId, amount: amt);
-          } else {
-            Get.snackbar(
-              'Payment Notice',
-              msg.isNotEmpty ? msg : 'Payment was cancelled.',
-              backgroundColor: Colors.orange.shade100,
-            );
-          }
-        },
+      await _openCashfreeWebCheckout(
+        checkoutUrl: checkoutUrl,
+        orderId: orderId,
+        paymentSessionId: paymentSessionId,
+        environment: envString,
+        amount: amt,
       );
-
-      try {
-        final cfSession = CFSessionBuilder()
-            .setEnvironment(envString == 'PROD' ? CFEnvironment.PRODUCTION : CFEnvironment.SANDBOX)
-            .setOrderId(orderId)
-            .setPaymentSessionId(paymentSessionId)
-            .build();
-
-        final cfPayment = CFWebCheckoutPaymentBuilder()
-            .setSession(cfSession)
-            .build();
-
-        cfGateway.doPayment(cfPayment);
-      } catch (sdkError) {
-        await _openCashfreeWebCheckout(checkoutUrl: checkoutUrl, orderId: orderId, amount: amt);
-      }
     } catch (e) {
       Get.snackbar('Error', e.toString(), backgroundColor: Colors.red.shade100);
     } finally {
@@ -237,26 +198,22 @@ class WalletController extends GetxController with WidgetsBindingObserver {
   Future<void> _openCashfreeWebCheckout({
     required String checkoutUrl,
     required String orderId,
+    required String paymentSessionId,
+    required String environment,
     required double amount,
   }) async {
-    if (checkoutUrl.isEmpty) {
-      Get.snackbar('Error', 'Unable to open Cashfree checkout URL.', backgroundColor: Colors.red.shade100);
-      return;
-    }
-    try {
-      _pendingCashfreeTopup = {'orderId': orderId, 'amount': amount};
-      final uri = Uri.parse(checkoutUrl);
-      bool launched = false;
-      try {
-        launched = await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
-      } catch (_) {}
-      if (!launched) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      }
-    } catch (e) {
-      _pendingCashfreeTopup = null;
-      debugPrint('[Cashfree Wallet Web Checkout Error]: $e');
-    }
+    await Get.to(
+      () => CashfreeCheckoutWebView(
+        checkoutUrl: checkoutUrl,
+        orderId: orderId,
+        paymentSessionId: paymentSessionId,
+        environment: environment,
+        amount: amount,
+        title: 'Add Money via Cashfree',
+      ),
+    );
+    _pendingCashfreeTopup = null;
+    _verifyCashfreeTopup(orderId: orderId, amount: amount);
   }
 
   void _verifyCashfreeTopup({required String orderId, required double amount}) {
