@@ -251,7 +251,113 @@ class BillPaymentView extends GetView<BillPaymentController> {
                     ),
                   ],
 
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 20),
+
+                  // Payment Mode Selector (FlamePay Wallet OR Cashfree UPI)
+                  const Text(
+                    'Select Payment Method',
+                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: AppColors.navyText),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => controller.selectedPaymentMode.value = 'FlamePay Wallet',
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                            decoration: BoxDecoration(
+                              color: controller.selectedPaymentMode.value == 'FlamePay Wallet'
+                                  ? AppColors.tintBlue
+                                  : Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: controller.selectedPaymentMode.value == 'FlamePay Wallet'
+                                    ? AppColors.primaryBlue
+                                    : AppColors.border,
+                                width: controller.selectedPaymentMode.value == 'FlamePay Wallet' ? 1.8 : 1,
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.account_balance_wallet_rounded,
+                                      size: 18,
+                                      color: controller.selectedPaymentMode.value == 'FlamePay Wallet'
+                                          ? AppColors.primaryBlue
+                                          : AppColors.textSecondary,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    const Text(
+                                      'Wallet',
+                                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  Formatters.formatCurrency(controller.currentWalletBalance),
+                                  style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => controller.selectedPaymentMode.value = 'Cashfree UPI',
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                            decoration: BoxDecoration(
+                              color: controller.selectedPaymentMode.value == 'Cashfree UPI'
+                                  ? AppColors.tintOrange
+                                  : Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: controller.selectedPaymentMode.value == 'Cashfree UPI'
+                                    ? AppColors.accentOrange
+                                    : AppColors.border,
+                                width: controller.selectedPaymentMode.value == 'Cashfree UPI' ? 1.8 : 1,
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.qr_code_scanner_rounded,
+                                      size: 18,
+                                      color: controller.selectedPaymentMode.value == 'Cashfree UPI'
+                                          ? AppColors.accentOrange
+                                          : AppColors.textSecondary,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    const Text(
+                                      'UPI / Cashfree',
+                                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                const Text(
+                                  'GPay, PhonePe, Paytm',
+                                  style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 20),
 
                   // Pay Bill CTA Button
                   ElevatedButton(

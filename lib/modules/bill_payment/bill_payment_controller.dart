@@ -1,13 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_cashfree_pg_sdk/api/cfpayment/cfwebcheckoutpayment.dart';
+import 'package:flutter_cashfree_pg_sdk/api/cfpaymentgateway/cfpaymentgatewayservice.dart';
+import 'package:flutter_cashfree_pg_sdk/api/cfsession/cfsession.dart';
+import 'package:flutter_cashfree_pg_sdk/api/cferrorresponse/cferrorresponse.dart';
+import 'package:flutter_cashfree_pg_sdk/utils/cfenums.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../core/services/auth_service.dart';
 import '../../data/models/operator_model.dart';
 import '../../data/models/bill_fetch_model.dart';
 import '../../data/mock/mock_recharge_data.dart';
 import '../../data/repositories/recharge_repository.dart';
+import '../../data/repositories/wallet_repository.dart';
 import '../../shared/widgets/payment_success_view.dart';
+import '../home/home_controller.dart';
 
-class BillPaymentController extends GetxController {
+class BillPaymentController extends GetxController with WidgetsBindingObserver {
   final RechargeRepository _repo = Get.find<RechargeRepository>();
+  WalletRepository get _walletRepo =>
+      Get.isRegistered<WalletRepository>() ? Get.find<WalletRepository>() : Get.put(WalletRepository());
+  Map<String, dynamic>? _pendingCashfreeBill;
 
   final consumerNumberController = TextEditingController();
   final promoCodeController = TextEditingController();
@@ -43,6 +55,7 @@ class BillPaymentController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    WidgetsBinding.instance.addObserver(this);
     final args = Get.arguments;
     if (args is Map && args['category'] != null) {
       String cat = args['category'].toString();
@@ -231,6 +244,31 @@ class BillPaymentController extends GetxController {
     return total > 0 ? total : 0.0;
   }
 
+  double get currentWalletBalance {
+    if (Get.isRegistered<HomeController>()) {
+      return Get.find<HomeController>().walletBalance.value;
+    }
+    if (Get.isRegistered<AuthService>()) {
+      return Get.find<AuthService>().currentUser.value?.walletBalance ?? 0.0;
+    }
+    return 0.0;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (state == AppLifecycleState.resumed && _pendingCashfreeBill != null) {
+      final ctx = _pendingCashfreeBill!;
+      _pendingCashfreeBill = null;
+      Future.delayed(const Duration(milliseconds: 500), () {
+        _verifyCashfreeAndPayBill(
+          orderId: ctx['orderId'] as String,
+          amount: ctx['amount'] as double,
+        );
+      });
+    }
+  }
+
   Future<void> payBill() async {
     if (fetchedBill.value == null) return;
     if (finalPayableAmount < 10) {
@@ -238,17 +276,147 @@ class BillPaymentController extends GetxController {
       return;
     }
 
+    if (selectedPaymentMode.value == 'Cashfree UPI') {
+      await _payBillWithCashfree(finalPayableAmount);
+      return;
+    }
+
+    await _executeBillPayment();
+  }
+
+  Future<void> _payBillWithCashfree(double amt) async {
+    final auth = Get.isRegistered<AuthService>() ? Get.find<AuthService>() : null;
+    final phone = auth?.currentUser.value?.phone;
+
+    isPayingBill.value = true;
+    try {
+      final orderRes = await _walletRepo.createCashfreeTopupOrder(amount: amt, mobile: phone);
+      if (!orderRes.success || orderRes.data == null) {
+        Get.snackbar(
+          'Payment Initiation Failed',
+          orderRes.message.isNotEmpty ? orderRes.message : 'Could not initiate Cashfree UPI payment',
+          backgroundColor: Colors.red.shade100,
+        );
+        return;
+      }
+
+      final orderData = orderRes.data!;
+      final orderId = (orderData['orderId'] ?? '').toString();
+      final paymentSessionId = (orderData['paymentSessionId'] ?? '').toString();
+      final checkoutUrl = (orderData['checkoutUrl'] ?? '').toString();
+      final envString = (orderData['environment'] ?? 'PROD').toString().toUpperCase();
+
+      if (orderId.isEmpty || paymentSessionId.isEmpty) {
+        Get.snackbar('Error', 'Invalid Cashfree order generated', backgroundColor: Colors.red.shade100);
+        return;
+      }
+
+      final cfGateway = CFPaymentGatewayService();
+      cfGateway.setCallback(
+        (String verifiedOrderId) {
+          _verifyCashfreeAndPayBill(
+            orderId: verifiedOrderId.isNotEmpty ? verifiedOrderId : orderId,
+            amount: amt,
+          );
+        },
+        (CFErrorResponse error, String failedOrderId) {
+          final code = error.getCode() ?? '';
+          final msg = error.getMessage() ?? '';
+          if (code == 'installer_package_not_approved' ||
+              msg.contains('not a trusted source') ||
+              code.contains('installer')) {
+            _openCashfreeWebCheckout(checkoutUrl: checkoutUrl, orderId: orderId, amount: amt);
+          } else {
+            Get.snackbar(
+              'Payment Notice',
+              msg.isNotEmpty ? msg : 'UPI payment was cancelled.',
+              backgroundColor: Colors.orange.shade100,
+            );
+          }
+        },
+      );
+
+      try {
+        final cfSession = CFSessionBuilder()
+            .setEnvironment(envString == 'PROD' ? CFEnvironment.PRODUCTION : CFEnvironment.SANDBOX)
+            .setOrderId(orderId)
+            .setPaymentSessionId(paymentSessionId)
+            .build();
+        final cfPayment = CFWebCheckoutPaymentBuilder().setSession(cfSession).build();
+        cfGateway.doPayment(cfPayment);
+      } catch (_) {
+        await _openCashfreeWebCheckout(checkoutUrl: checkoutUrl, orderId: orderId, amount: amt);
+      }
+    } catch (e) {
+      Get.snackbar('Error', e.toString(), backgroundColor: Colors.red.shade100);
+    } finally {
+      isPayingBill.value = false;
+    }
+  }
+
+  Future<void> _openCashfreeWebCheckout({
+    required String checkoutUrl,
+    required String orderId,
+    required double amount,
+  }) async {
+    if (checkoutUrl.isEmpty) {
+      Get.snackbar('Error', 'Unable to open Cashfree UPI checkout URL.', backgroundColor: Colors.red.shade100);
+      return;
+    }
+    try {
+      _pendingCashfreeBill = {'orderId': orderId, 'amount': amount};
+      final uri = Uri.parse(checkoutUrl);
+      bool launched = false;
+      try {
+        launched = await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+      } catch (_) {}
+      if (!launched) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    } catch (_) {
+      _pendingCashfreeBill = null;
+    }
+  }
+
+  Future<void> _verifyCashfreeAndPayBill({required String orderId, required double amount}) async {
+    isPayingBill.value = true;
+    try {
+      final res = await _walletRepo.verifyCashfreeTopup(orderId: orderId, amount: amount);
+      if (res.success && res.data != null) {
+        final serverBalance = (res.data!['newBalance'] as num?)?.toDouble();
+        if (serverBalance != null && Get.isRegistered<HomeController>()) {
+          Get.find<HomeController>().walletBalance.value = serverBalance;
+        }
+        await _executeBillPayment();
+      } else {
+        Get.snackbar(
+          'Payment Verification Failed',
+          res.message.isNotEmpty ? res.message : 'Cashfree payment is not completed yet.',
+          backgroundColor: Colors.orange.shade100,
+        );
+      }
+    } catch (e) {
+      Get.snackbar('Error', e.toString(), backgroundColor: Colors.red.shade100);
+    } finally {
+      isPayingBill.value = false;
+    }
+  }
+
+  Future<void> _executeBillPayment() async {
     isPayingBill.value = true;
     try {
       final res = await _repo.processBillPayment(
         billerId: selectedBiller.value.name,
         consumerNumber: consumerNumberController.text.trim(),
         amount: finalPayableAmount,
-        paymentMode: selectedPaymentMode.value,
+        paymentMode: 'FlamePay Wallet',
         promoCode: appliedPromo.value.isNotEmpty ? appliedPromo.value : null,
       );
 
       if (res.success && res.data != null) {
+        if (Get.isRegistered<HomeController>()) {
+          Get.find<HomeController>().fetchDashboardData();
+        }
         Get.off(() => PaymentSuccessView(result: res.data!));
       } else {
         Get.snackbar('Error', res.message, backgroundColor: Colors.red.shade100);
@@ -262,6 +430,7 @@ class BillPaymentController extends GetxController {
 
   @override
   void onClose() {
+    WidgetsBinding.instance.removeObserver(this);
     consumerNumberController.dispose();
     promoCodeController.dispose();
     customAmountController.dispose();
