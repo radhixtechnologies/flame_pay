@@ -327,7 +327,7 @@ class BillPaymentController extends GetxController with WidgetsBindingObserver {
     required String environment,
     required double amount,
   }) async {
-    await Get.to(
+    final shouldVerify = await Get.to<bool>(
       () => CashfreeCheckoutWebView(
         checkoutUrl: checkoutUrl,
         orderId: orderId,
@@ -338,7 +338,15 @@ class BillPaymentController extends GetxController with WidgetsBindingObserver {
       ),
     );
     _pendingCashfreeBill = null;
-    await _verifyCashfreeAndPayBill(orderId: orderId, amount: amount);
+    if (shouldVerify == true) {
+      await _verifyCashfreeAndPayBill(orderId: orderId, amount: amount);
+    } else {
+      Get.snackbar(
+        'Payment Cancelled',
+        'Bill payment was cancelled. No money was deducted.',
+        backgroundColor: Colors.orange.shade100,
+      );
+    }
   }
 
   Future<void> _verifyCashfreeAndPayBill({required String orderId, required double amount}) async {

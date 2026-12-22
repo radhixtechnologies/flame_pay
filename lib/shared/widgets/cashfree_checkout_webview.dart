@@ -160,7 +160,7 @@ class _CashfreeCheckoutWebViewState extends State<CashfreeCheckoutWebView> {
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.close_rounded),
-            onPressed: () => Get.back(result: true),
+            onPressed: () => Get.back(result: false),
           ),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

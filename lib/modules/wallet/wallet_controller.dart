@@ -202,7 +202,7 @@ class WalletController extends GetxController with WidgetsBindingObserver {
     required String environment,
     required double amount,
   }) async {
-    await Get.to(
+    final shouldVerify = await Get.to<bool>(
       () => CashfreeCheckoutWebView(
         checkoutUrl: checkoutUrl,
         orderId: orderId,
@@ -213,7 +213,15 @@ class WalletController extends GetxController with WidgetsBindingObserver {
       ),
     );
     _pendingCashfreeTopup = null;
-    _verifyCashfreeTopup(orderId: orderId, amount: amount);
+    if (shouldVerify == true) {
+      _verifyCashfreeTopup(orderId: orderId, amount: amount);
+    } else {
+      Get.snackbar(
+        'Payment Cancelled',
+        'No money was deducted. You can retry anytime.',
+        backgroundColor: Colors.orange.shade100,
+      );
+    }
   }
 
   void _verifyCashfreeTopup({required String orderId, required double amount}) {

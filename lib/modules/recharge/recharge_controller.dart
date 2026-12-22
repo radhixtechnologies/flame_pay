@@ -551,7 +551,7 @@ class RechargeController extends GetxController with GetSingleTickerProviderStat
     required String planId,
     required String serviceType,
   }) async {
-    await Get.to(
+    final shouldVerify = await Get.to<bool>(
       () => CashfreeCheckoutWebView(
         checkoutUrl: checkoutUrl,
         orderId: orderId,
@@ -562,15 +562,23 @@ class RechargeController extends GetxController with GetSingleTickerProviderStat
       ),
     );
     _pendingCashfreeCtx = null;
-    _verifyPaymentAndExecuteRecharge(
-      orderId: orderId,
-      amount: amount,
-      mobile: mobile,
-      operator: operator,
-      circle: circle,
-      planId: planId,
-      serviceType: serviceType,
-    );
+    if (shouldVerify == true) {
+      _verifyPaymentAndExecuteRecharge(
+        orderId: orderId,
+        amount: amount,
+        mobile: mobile,
+        operator: operator,
+        circle: circle,
+        planId: planId,
+        serviceType: serviceType,
+      );
+    } else {
+      Get.snackbar(
+        'Payment Cancelled',
+        'Recharge payment was cancelled. No money was deducted.',
+        backgroundColor: Colors.orange.shade100,
+      );
+    }
   }
 
   void _verifyPaymentAndExecuteRecharge({
