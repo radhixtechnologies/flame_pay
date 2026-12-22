@@ -33,11 +33,7 @@ class BillPaymentController extends GetxController {
     {'id': 'loan_emi', 'name': 'Loan / EMI', 'icon': Icons.account_balance_rounded},
     {'id': 'insurance_premium', 'name': 'Insurance', 'icon': Icons.health_and_safety_rounded},
     {'id': 'gas_cylinder', 'name': 'Gas Cylinder', 'icon': Icons.propane_tank_rounded},
-    {'id': 'subscription', 'name': 'Subscription', 'icon': Icons.subscriptions_rounded},
-    {'id': 'rental', 'name': 'Rental', 'icon': Icons.home_work_rounded},
     {'id': 'municipal_tax', 'name': 'Municipal Tax', 'icon': Icons.account_balance_rounded},
-    {'id': 'education', 'name': 'Education Fees', 'icon': Icons.school_rounded},
-    {'id': 'hospital', 'name': 'Hospital', 'icon': Icons.local_hospital_rounded},
     {'id': 'cable_tv', 'name': 'Cable TV', 'icon': Icons.tv_rounded},
     {'id': 'water', 'name': 'Water', 'icon': Icons.water_drop_rounded},
     {'id': 'gas', 'name': 'Piped Gas', 'icon': Icons.local_fire_department_rounded},
@@ -120,16 +116,8 @@ class BillPaymentController extends GetxController {
         return 'Policy Number';
       case 'gas_cylinder':
         return 'LPG ID / Consumer Number';
-      case 'subscription':
-        return 'Registered Mobile / Subscriber ID';
-      case 'rental':
-        return 'Agreement / Landlord Account / UPI';
       case 'municipal_tax':
         return 'Property Assessment / Khata Number';
-      case 'education':
-        return 'Student Roll / Enrollment Number';
-      case 'hospital':
-        return 'Patient UHID / Registration Number';
       case 'cable_tv':
         return 'Smart Card / Set-Top Box ID';
       case 'water':
@@ -154,16 +142,8 @@ class BillPaymentController extends GetxController {
         return 'Enter Policy Number (e.g. 098765432)';
       case 'gas_cylinder':
         return 'Enter 17-digit LPG ID or Consumer No.';
-      case 'subscription':
-        return 'Enter Registered Mobile / Email';
-      case 'rental':
-        return 'Enter Landlord Account or UPI ID';
       case 'municipal_tax':
         return 'Enter Property Assessment Number';
-      case 'education':
-        return 'Enter Student Roll / Enrollment Number';
-      case 'hospital':
-        return 'Enter Patient UHID or Bill Number';
       case 'cable_tv':
         return 'Enter Set-Top Box Smart Card Number';
       case 'water':
@@ -188,16 +168,8 @@ class BillPaymentController extends GetxController {
         return 'Select Insurance Company';
       case 'gas_cylinder':
         return 'Select Gas Cylinder Provider';
-      case 'subscription':
-        return 'Select Subscription Service';
-      case 'rental':
-        return 'Select Rent Category';
       case 'municipal_tax':
         return 'Select Municipal Corporation';
-      case 'education':
-        return 'Select Institution / School';
-      case 'hospital':
-        return 'Select Hospital / Healthcare';
       case 'cable_tv':
         return 'Select Cable TV Operator';
       case 'water':
