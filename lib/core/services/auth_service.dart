@@ -1,4 +1,7 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:local_auth/local_auth.dart';
 import '../../data/models/user_model.dart';
 import '../../app/routes/app_routes.dart';
@@ -46,6 +49,12 @@ class AuthService extends GetxService {
   }
 
   Future<void> logout() async {
+    try {
+      if (!kIsWeb) {
+        await GoogleSignIn.instance.signOut();
+      }
+      await FirebaseAuth.instance.signOut();
+    } catch (_) {}
     await _storage.clearAuth();
     currentUser.value = null;
     isAuthenticated.value = false;

@@ -65,6 +65,35 @@ class AuthRepository {
     }
   }
 
+  Future<ApiResponse<AuthResponseModel>> socialLogin({
+    required String provider,
+    required String idToken,
+    String? email,
+    String? name,
+    String? firebaseUid,
+    String? photoUrl,
+  }) async {
+    try {
+      final res = await _apiClient.post<AuthResponseModel>(
+        ApiEndpoints.socialLogin,
+        data: {
+          'provider': provider,
+          'idToken': idToken,
+          if (email != null && email.isNotEmpty) 'email': email,
+          if (name != null && name.isNotEmpty) 'name': name,
+          if (firebaseUid != null && firebaseUid.isNotEmpty) 'firebaseUid': firebaseUid,
+          if (photoUrl != null && photoUrl.isNotEmpty) 'photoUrl': photoUrl,
+        },
+        fromJson: (json) => AuthResponseModel.fromJson(json as Map<String, dynamic>),
+      );
+      return res;
+    } on ApiException catch (e) {
+      return ApiResponse.error(e.message);
+    } catch (e) {
+      return ApiResponse.error('Social login failed. Please try again.');
+    }
+  }
+
   Future<ApiResponse<bool>> setMpin(String mpin) async {
     try {
       final res = await _apiClient.post<bool>(

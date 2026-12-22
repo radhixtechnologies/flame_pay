@@ -5,6 +5,8 @@ class ApiEndpoints {
   static const String sendOtp = '/auth/send-otp';
   static const String verifyOtp = '/auth/verify-otp';
   static const String register = '/auth/register';
+  static const String socialLogin = '/auth/social';
+  static const String fcmToken = '/notifications/fcm-token';
   static const String refreshToken = '/auth/refresh-token';
   static const String logout = '/auth/logout';
   static const String setMpin = '/auth/set-mpin';

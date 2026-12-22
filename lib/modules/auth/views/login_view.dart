@@ -161,26 +161,20 @@ class LoginView extends GetView<LoginController> {
                   const SizedBox(height: 24),
 
                   // Continue with Google
-                  _buildSocialButton(
-                    label: 'Continue with Google',
-                    icon: _buildGoogleIcon(),
-                    onPressed: () {
-                      Get.snackbar('Google Sign-In', 'Google authentication connected',
-                          backgroundColor: AppColors.tintBlue);
-                    },
-                  ),
+                  Obx(() => _buildSocialButton(
+                        label: controller.isSocialLoading.value ? 'Signing in...' : 'Continue with Google',
+                        icon: _buildGoogleIcon(),
+                        onPressed: controller.isSocialLoading.value ? () {} : controller.loginWithGoogle,
+                      )),
 
                   const SizedBox(height: 14),
 
                   // Continue with Apple
-                  _buildSocialButton(
-                    label: 'Continue with Apple',
-                    icon: const Icon(Icons.apple, color: Colors.black, size: 24),
-                    onPressed: () {
-                      Get.snackbar('Apple Sign-In', 'Apple authentication connected',
-                          backgroundColor: AppColors.tintBlue);
-                    },
-                  ),
+                  Obx(() => _buildSocialButton(
+                        label: controller.isSocialLoading.value ? 'Signing in...' : 'Continue with Apple',
+                        icon: const Icon(Icons.apple, color: Colors.black, size: 24),
+                        onPressed: controller.isSocialLoading.value ? () {} : controller.loginWithApple,
+                      )),
 
                   const SizedBox(height: 48),
 

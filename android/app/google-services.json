@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "360829967664",
+    "project_id": "flame-pay-a85f9",
+    "storage_bucket": "flame-pay-a85f9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:360829967664:android:ae27717a9dc9d762837cf5",
+        "android_client_info": {
+          "package_name": "com.flamepay.flamepay"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "360829967664-paka5k8q5dvi6nesjlivsvg8p7pfg7s8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.flamepay.flamepay",
+            "certificate_hash": "2ca1c63ddc2226273d806a877bcd912098e3fca5"
+          }
+        },
+        {
+          "client_id": "360829967664-aa7iovlfk0deuvmana09k8co5gj2robn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDSOgK8lescPxLZFghx2AJbvo6WwN-Gmw0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "360829967664-aa7iovlfk0deuvmana09k8co5gj2robn.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "360829967664-8df8jiumkuar6fntnhi0i6bhhj17nbvm.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.flamepay.flamepay"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

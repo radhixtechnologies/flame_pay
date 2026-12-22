@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../data/repositories/auth_repository.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../../core/utils/app_snackbar.dart';
@@ -84,6 +85,9 @@ class OtpController extends GetxController {
               ? res.data!.user!.copyWith(name: customName!.trim())
               : res.data!.user!;
           _authService.setUser(userToSet);
+        }
+        if (Get.isRegistered<NotificationService>()) {
+          Get.find<NotificationService>().refreshAndSyncToken();
         }
 
         await Future.delayed(const Duration(milliseconds: 700));

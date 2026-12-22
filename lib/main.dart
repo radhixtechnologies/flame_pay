@@ -1,17 +1,26 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'firebase_options.dart';
 import 'app/bindings/initial_binding.dart';
 import 'app/routes/app_pages.dart';
 import 'core/services/storage_service.dart';
 import 'core/services/connectivity_service.dart';
 import 'core/services/auth_service.dart';
 import 'core/services/biometric_service.dart';
+import 'core/services/notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/config/app_config.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
   // Lock orientation to portrait for optimal fintech UI
   await SystemChrome.setPreferredOrientations([
@@ -41,6 +50,9 @@ void main() async {
 
   final biometricService = await BiometricService().init();
   Get.put<BiometricService>(biometricService, permanent: true);
+
+  final notificationService = await NotificationService().init();
+  Get.put<NotificationService>(notificationService, permanent: true);
 
   runApp(const FlamePayApp());
 }
