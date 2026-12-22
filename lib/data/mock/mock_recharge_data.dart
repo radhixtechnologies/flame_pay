@@ -228,14 +228,6 @@ class MockRechargeData {
     OperatorModel(id: 'bharat_gas', name: 'Bharat Gas (BPCL)', type: 'gas_cylinder'),
     OperatorModel(id: 'hp_gas', name: 'HP Gas (HPCL)', type: 'gas_cylinder'),
 
-    // --- Municipal Tax ---
-    OperatorModel(id: 'mcd_delhi', name: 'Municipal Corporation of Delhi (MCD Property Tax)', type: 'municipal_tax'),
-    OperatorModel(id: 'bmc_mumbai', name: 'Brihanmumbai Municipal Corporation (BMC Property Tax)', type: 'municipal_tax'),
-    OperatorModel(id: 'bbmp_bengaluru', name: 'BBMP Property Tax Bengaluru', type: 'municipal_tax'),
-    OperatorModel(id: 'ghmc_hyderabad', name: 'GHMC Property Tax Hyderabad', type: 'municipal_tax'),
-    OperatorModel(id: 'gcc_chennai', name: 'Greater Chennai Corporation Property Tax', type: 'municipal_tax'),
-    OperatorModel(id: 'pmc_pune', name: 'Pune Municipal Corporation (PMC Tax)', type: 'municipal_tax'),
-
     // --- Cable TV ---
     OperatorModel(id: 'hathway_cable', name: 'Hathway Digital Cable TV', type: 'cable_tv'),
     OperatorModel(id: 'den_networks', name: 'DEN Networks Cable', type: 'cable_tv'),

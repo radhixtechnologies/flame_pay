@@ -125,15 +125,6 @@ class MockHomeData {
       isPopular: true,
     ),
     const ServiceItemModel(
-      id: 'municipal_tax',
-      title: 'Municipal\nTax',
-      icon: Icons.account_balance_rounded,
-      tintColor: AppColors.tintGreen,
-      iconColor: Color(0xFF2E7D32),
-      route: AppRoutes.billPayment,
-      category: ServiceCategory.rechargeAndBills,
-    ),
-    const ServiceItemModel(
       id: 'cable_tv',
       title: 'Cable TV\nPayment',
       icon: Icons.tv_rounded,
