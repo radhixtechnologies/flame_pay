@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/services/storage_service.dart';
 import '../../core/theme/app_colors.dart';
@@ -10,6 +9,7 @@ import '../../data/models/credit_card_model.dart';
 import '../../data/models/user_model.dart';
 import '../../data/repositories/financial_services_repository.dart';
 import '../../shared/widgets/state_view.dart';
+import '../insurance/views/insurance_portal_webview.dart';
 
 class CreditCardController extends GetxController {
   final FinancialServicesRepository _repo = Get.find<FinancialServicesRepository>();
@@ -275,7 +275,7 @@ class CreditCardController extends GetxController {
         );
         if (redirectUrl.isNotEmpty) {
           Future.delayed(const Duration(milliseconds: 300), () {
-            openLenderPortal(redirectUrl);
+            openLenderPortal(redirectUrl, title: '${card.bank} - Apply');
           });
         }
       }
@@ -285,17 +285,13 @@ class CreditCardController extends GetxController {
     }
   }
 
-  Future<void> openLenderPortal(String redirectUrl) async {
-    if (redirectUrl.trim().isEmpty) return;
-    try {
-      final uri = Uri.parse(redirectUrl.trim());
-      bool launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!launched) {
-        await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
-      }
-    } catch (_) {
-      Get.snackbar('Notice', 'Opening lender portal: $redirectUrl');
-    }
+  Future<void> openLenderPortal(String redirectUrl, {String? title}) async {
+    final cleanUrl = redirectUrl.trim();
+    if (cleanUrl.isEmpty) return;
+    Get.to(() => InsurancePortalWebView(
+          url: cleanUrl,
+          title: title ?? 'Bank Application Portal',
+        ));
   }
 
   void _showApprovedDialog({
@@ -371,7 +367,7 @@ class CreditCardController extends GetxController {
                     'Proceed to Bank Application',
                     style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                   ),
-                  onPressed: () => openLenderPortal(redirectUrl),
+                  onPressed: () => openLenderPortal(redirectUrl, title: '${card.bank} - Apply'),
                 ),
                 const SizedBox(height: 10),
               ],

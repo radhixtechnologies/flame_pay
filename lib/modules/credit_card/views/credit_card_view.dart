@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -513,13 +512,11 @@ class CreditCardView extends GetView<CreditCardController> {
                               ),
                               icon: const Icon(Icons.open_in_new_rounded, size: 16),
                               label: const Text('Complete Bank KYC', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
-                              onPressed: () async {
-                                try {
-                                  final uri = Uri.parse(redirectUrl);
-                                  await launchUrl(uri, mode: LaunchMode.externalApplication);
-                                } catch (_) {
-                                  Get.snackbar('Notice', 'Opening portal: $redirectUrl');
-                                }
+                              onPressed: () {
+                                controller.openLenderPortal(
+                                  redirectUrl,
+                                  title: app['cardName']?.toString() ?? 'Bank KYC Portal',
+                                );
                               },
                             ),
                           ),
