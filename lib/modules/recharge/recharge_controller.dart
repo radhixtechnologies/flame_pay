@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../shared/widgets/cashfree_checkout_webview.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter_cashfree_pg_sdk/api/cferrorresponse/cferrorresponse.dart';
+import 'package:flutter_cashfree_pg_sdk/api/cfpayment/cfwebcheckoutpayment.dart';
+import 'package:flutter_cashfree_pg_sdk/api/cfpaymentgateway/cfpaymentgatewayservice.dart';
+import 'package:flutter_cashfree_pg_sdk/api/cfsession/cfsession.dart';
+import 'package:flutter_cashfree_pg_sdk/utils/cfenums.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/validators.dart';
 import '../../data/models/operator_model.dart';
@@ -497,19 +502,74 @@ class RechargeController extends GetxController with GetSingleTickerProviderStat
         return;
       }
 
-      // 2. Always open Cashfree checkout in FlamePay In-App WebView
-      await _openWebCheckout(
-        checkoutUrl: checkoutUrl,
-        orderId: orderId,
-        paymentSessionId: paymentSessionId,
-        environment: envString,
-        amount: amount,
-        mobile: mobile,
-        operator: operator,
-        circle: circle,
-        planId: planId,
-        serviceType: serviceType,
+      // 2. Open Cashfree's Official Default Checkout Sheet
+      final cfGateway = CFPaymentGatewayService();
+      cfGateway.setCallback(
+        (String verifiedOrderId) {
+          // Cashfree Sheet completed successfully -> verify and execute recharge!
+          _verifyPaymentAndExecuteRecharge(
+            orderId: verifiedOrderId.isNotEmpty ? verifiedOrderId : orderId,
+            amount: amount,
+            mobile: mobile,
+            operator: operator,
+            circle: circle,
+            planId: planId,
+            serviceType: serviceType,
+          );
+        },
+        (CFErrorResponse error, String failedOrderId) {
+          final code = error.getCode() ?? '';
+          final msg = error.getMessage() ?? '';
+          debugPrint('[Cashfree SDK Error]: code=$code, msg=$msg');
+
+          if (code == 'installer_package_not_approved' || msg.contains('not a trusted source') || code.contains('installer')) {
+            // Sideloaded / Debug APK in production mode:
+            // Seamlessly open Cashfree's official Web Checkout sheet so payment proceeds smoothly!
+            _openWebCheckout(
+              checkoutUrl: checkoutUrl,
+              orderId: orderId,
+              amount: amount,
+              mobile: mobile,
+              operator: operator,
+              circle: circle,
+              planId: planId,
+              serviceType: serviceType,
+            );
+          } else {
+            Get.snackbar(
+              'Payment Notice',
+              msg.isNotEmpty ? msg : 'Payment was cancelled.',
+              backgroundColor: Colors.orange.shade100,
+            );
+          }
+        },
       );
+
+      try {
+        final cfSession = CFSessionBuilder()
+            .setEnvironment(envString == 'PROD' ? CFEnvironment.PRODUCTION : CFEnvironment.SANDBOX)
+            .setOrderId(orderId)
+            .setPaymentSessionId(paymentSessionId)
+            .build();
+
+        final cfPayment = CFWebCheckoutPaymentBuilder()
+            .setSession(cfSession)
+            .build();
+
+        cfGateway.doPayment(cfPayment);
+      } catch (sdkError) {
+        // Fallback: If SDK throws or is unsupported, open Cashfree checkout sheet in In-App Browser View
+        await _openWebCheckout(
+          checkoutUrl: checkoutUrl,
+          orderId: orderId,
+          amount: amount,
+          mobile: mobile,
+          operator: operator,
+          circle: circle,
+          planId: planId,
+          serviceType: serviceType,
+        );
+      }
     } catch (e) {
       if (Get.isBottomSheetOpen ?? false) Get.back();
       Get.snackbar('Error', e.toString(), backgroundColor: Colors.red.shade100);
@@ -542,8 +602,6 @@ class RechargeController extends GetxController with GetSingleTickerProviderStat
   Future<void> _openWebCheckout({
     required String checkoutUrl,
     required String orderId,
-    required String paymentSessionId,
-    required String environment,
     required double amount,
     required String mobile,
     required String operator,
@@ -551,33 +609,33 @@ class RechargeController extends GetxController with GetSingleTickerProviderStat
     required String planId,
     required String serviceType,
   }) async {
-    final shouldVerify = await Get.to<bool>(
-      () => CashfreeCheckoutWebView(
-        checkoutUrl: checkoutUrl,
-        orderId: orderId,
-        paymentSessionId: paymentSessionId,
-        environment: environment,
-        amount: amount,
-        title: 'Recharge Payment',
-      ),
-    );
-    _pendingCashfreeCtx = null;
-    if (shouldVerify == true) {
-      _verifyPaymentAndExecuteRecharge(
-        orderId: orderId,
-        amount: amount,
-        mobile: mobile,
-        operator: operator,
-        circle: circle,
-        planId: planId,
-        serviceType: serviceType,
-      );
-    } else {
-      Get.snackbar(
-        'Payment Cancelled',
-        'Recharge payment was cancelled. No money was deducted.',
-        backgroundColor: Colors.orange.shade100,
-      );
+    if (checkoutUrl.isEmpty) {
+      Get.snackbar('Error', 'Unable to open checkout URL.', backgroundColor: Colors.red.shade100);
+      return;
+    }
+    try {
+      // Save pending context so when app resumes from Cashfree/UPI, verification runs automatically!
+      _pendingCashfreeCtx = {
+        'orderId': orderId,
+        'amount': amount,
+        'mobile': mobile,
+        'operator': operator,
+        'circle': circle,
+        'planId': planId,
+        'serviceType': serviceType,
+      };
+
+      final uri = Uri.parse(checkoutUrl);
+      bool launched = false;
+      try {
+        launched = await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+      } catch (_) {}
+      if (!launched) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    } catch (e) {
+      _pendingCashfreeCtx = null;
+      debugPrint('[Cashfree Web Checkout Error]: $e');
     }
   }
 
